@@ -9,22 +9,24 @@ const props = defineProps<{
 }>();
 
 const router = useRouter();
+
 const selected = ref<string[]>([]);
 
-const getAllFiles = (node: any, base: string): string[] => {
+const getAllPaths = (
+  node: any,
+  base: string
+): string[] => {
   let result: string[] = [];
 
   for (const key in node) {
     const item = node[key];
-    const path = base + key;
+    const current = base + key;
 
-    if (item._type === "file") {
-      result.push(path);
-    }
+    result.push(current);
 
     if (item._type === "folder") {
       result = result.concat(
-        getAllFiles(item.children, path + "/")
+        getAllPaths(item.children, current + "/")
       );
     }
   }
@@ -32,16 +34,36 @@ const getAllFiles = (node: any, base: string): string[] => {
   return result;
 };
 
-const toggle = (path: string, node: any) => {
+const toggle = (
+  path: string,
+  node: any,
+  checked: boolean
+) => {
+  let paths: string[] = [];
+
   if (node._type === "folder") {
-    const files = getAllFiles(node.children, path + "/");
-    selected.value = [...new Set([...selected.value, ...files])];
+    paths = getAllPaths(
+      node.children,
+      path + "/"
+    );
+
+    paths.push(path);
   } else {
-    if (selected.value.includes(path)) {
-      selected.value = selected.value.filter(p => p !== path);
-    } else {
-      selected.value.push(path);
-    }
+    paths = [path];
+  }
+
+  if (checked) {
+    selected.value = [
+      ...new Set([
+        ...selected.value,
+        ...paths
+      ])
+    ];
+  } else {
+    selected.value =
+      selected.value.filter(
+        p => !paths.includes(p)
+      );
   }
 };
 
@@ -50,18 +72,30 @@ const goNext = () => {
     path: "/result",
     query: {
       url: props.url,
-      paths: JSON.stringify(selected.value)
+      paths: JSON.stringify(
+        selected.value.filter(
+          p => !p.endsWith("/")
+        )
+      )
     }
   });
 };
 </script>
 
 <template>
-  <div>
-    <ul>
-      <TreeNode :node="tree" path="" @toggle="toggle" />
-    </ul>
+  <div class="mt-6">
+    <TreeNode
+      :node="tree"
+      path=""
+      :selected="selected"
+      @toggle="toggle"
+    />
 
-    <button @click="goNext">Continue</button>
+    <button
+      @click="goNext"
+      class="mt-6 bg-green-600 hover:bg-green-700 text-white px-6 py-3 rounded-xl transition"
+    >
+      Continue
+    </button>
   </div>
 </template>

@@ -13,11 +13,15 @@ const handleLoaded = (data: any) => {
 </script>
 
 <template>
-  <RepoInput @loaded="handleLoaded" />
+  <div class="max-w-5xl mx-auto p-8">
+    <h1 class="text-4xl font-bold mb-8 text-center">
+      Repo Analyzer
+    </h1>
 
-  <TreeView
-    v-if="tree"
-    :tree="tree"
-    :url="repoUrl"
-  />
+    <div class="bg-white rounded-2xl shadow p-6">
+      <RepoInput @loaded="handleLoaded" />
+
+      <TreeView v-if="tree" :tree="tree" :url="repoUrl" />
+    </div>
+  </div>
 </template>

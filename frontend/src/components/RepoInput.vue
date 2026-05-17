@@ -24,9 +24,12 @@ const loadRepo = async () => {
 </script>
 
 <template>
-  <div>
-    <input v-model="repoUrl" placeholder="Enter repo URL" />
-    <button @click="loadRepo" :disabled="loading">
+  <div class="flex gap-4 mb-6">
+    <input v-model="repoUrl" placeholder="Enter repository URL"
+      class="flex-1 border rounded-xl px-4 py-3 outline-none focus:ring-2 focus:ring-blue-500" />
+
+    <button @click="loadRepo" :disabled="loading"
+      class="bg-blue-600 hover:bg-blue-700 text-white px-6 py-3 rounded-xl transition">
       {{ loading ? "Loading..." : "Load Repo" }}
     </button>
   </div>
