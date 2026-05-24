@@ -9,3 +9,6 @@ export const getRepoTree = (url: string) =>
 
 export const getFiles = (url: string, paths: string[]) =>
   API.post("/repo/files", { url, paths });
+
+export const analyzeRepo = (url: string, paths: string[]) =>
+  API.post("/repo/analyze", { url, paths });
