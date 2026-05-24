@@ -2,6 +2,7 @@ from fastapi import FastAPI, HTTPException
 from models.schemas import RepoRequest, FileRequest
 from services.repo_service import build_tree_form_fs, read_file
 from utils.git_handler import clone_repo, cleanup_repo
+from ai.services.ai_service import analyze_repository
 from fastapi.middleware.cors import CORSMiddleware
 
 app = FastAPI()
@@ -51,3 +52,34 @@ async def get_files(payload: FileRequest):
         return result
     finally:
         cleanup_repo(repo_path)
+        
+@app.post("/repo/analyze")
+async def analyze_repo(payload: FileRequest):
+    
+    try:
+        repo_path = clone_repo(payload.url)
+        
+        files_data = []
+        
+        for path in payload.paths:
+            content = read_file(repo_path, path)
+            
+            files_data.append({
+                "path": path,
+                "content": content
+            })
+            
+        analysis = analyze_repository(files_data)
+        
+        return analysis
+    
+    except Exception as e:
+        
+        raise HTTPException(
+            status_code=500,
+            detail=str(e)
+        )
+        
+    finally:
+        if "repo_path" in locals():
+            cleanup_repo(repo_path)

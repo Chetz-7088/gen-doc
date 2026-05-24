@@ -10,7 +10,8 @@ def clone_repo(repo_url: str):
             ["git", "clone", "--depth", "1", repo_url, temp_dir],
             check=True,
             capture_output=True,
-            text=True
+            text=True,
+            timeout=120
         )
 
         return temp_dir
