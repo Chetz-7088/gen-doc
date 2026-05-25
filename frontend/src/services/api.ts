@@ -4,11 +4,61 @@ const API = axios.create({
   baseURL: "http://127.0.0.1:8000"
 });
 
-export const getRepoTree = (url: string) =>
+API.interceptors.request.use(config => {
+
+  const token =
+    localStorage.getItem("token");
+
+  if (token) {
+
+    config.headers.Authorization =
+      `Bearer ${token}`;
+  }
+
+  return config;
+});
+
+export const getRepoTree = (
+  url: string
+) =>
   API.post("/repo/tree", { url });
 
-export const getFiles = (url: string, paths: string[]) =>
-  API.post("/repo/files", { url, paths });
+export const getFiles = (
+  url: string,
+  paths: string[]
+) =>
+  API.post("/repo/files", {
+    url,
+    paths
+  });
 
-export const analyzeRepo = (url: string, paths: string[]) =>
-  API.post("/repo/analyze", { url, paths });
+export const analyzeRepo = (
+  url: string,
+  paths: string[]
+) =>
+  API.post("/repo/analyze", {
+    url,
+    paths
+  });
+
+export const registerUser = (
+  name: string,
+  email: string,
+  password: string
+) =>
+  API.post("/auth/register", {
+    name,
+    email,
+    password
+  });
+
+export const loginUser = (
+  email: string,
+  password: string
+) =>
+  API.post("/auth/login", {
+    email,
+    password
+  });
+
+export default API;

@@ -1,9 +1,11 @@
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI, HTTPException, Depends
 from models.schemas import RepoRequest, FileRequest
 from services.repo_service import build_tree_form_fs, read_file
 from utils.git_handler import clone_repo, cleanup_repo
 from ai.services.ai_service import analyze_repository
 from fastapi.middleware.cors import CORSMiddleware
+from routes.auth_routes import router as auth_router
+from auth.dependencies import get_current_user
 
 app = FastAPI()
 
@@ -24,7 +26,7 @@ def root():
     return {"message": "Backend running 🚀"}
 
 @app.post("/repo/tree")
-async def get_repo_tree(payload: RepoRequest):
+async def get_repo_tree(payload: RepoRequest, user=Depends(get_current_user)):
     try:
         repo_path = clone_repo(payload.url)
 
@@ -40,7 +42,7 @@ async def get_repo_tree(payload: RepoRequest):
             cleanup_repo(repo_path)
 
 @app.post("/repo/files")
-async def get_files(payload: FileRequest):
+async def get_files(payload: FileRequest, user=Depends(get_current_user)):
     repo_path = clone_repo(payload.url)
 
     try:
@@ -54,7 +56,7 @@ async def get_files(payload: FileRequest):
         cleanup_repo(repo_path)
         
 @app.post("/repo/analyze")
-async def analyze_repo(payload: FileRequest):
+async def analyze_repo(payload: FileRequest, user=Depends(get_current_user)):
     
     try:
         repo_path = clone_repo(payload.url)
@@ -83,3 +85,5 @@ async def analyze_repo(payload: FileRequest):
     finally:
         if "repo_path" in locals():
             cleanup_repo(repo_path)
+            
+app.include_router(auth_router)
