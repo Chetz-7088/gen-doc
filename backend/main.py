@@ -5,6 +5,7 @@ from utils.git_handler import clone_repo, cleanup_repo
 from ai.services.ai_service import analyze_repository
 from fastapi.middleware.cors import CORSMiddleware
 from routes.auth_routes import router as auth_router
+from routes.report_routes import router as report_router
 from auth.dependencies import get_current_user
 
 app = FastAPI()
@@ -87,3 +88,5 @@ async def analyze_repo(payload: FileRequest, user=Depends(get_current_user)):
             cleanup_repo(repo_path)
             
 app.include_router(auth_router)
+
+app.include_router(report_router)
