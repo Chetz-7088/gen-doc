@@ -1,0 +1,51 @@
+services:
+
+  mongodb:
+    image : mongo:8
+    container_name: repo-analyzer-mongo
+
+    ports:
+      - "27017:27017"
+
+    volumes:
+      - mongodb_data:/data/db
+
+  backend:
+    build:
+      context: ./backend
+
+    container_name: repo-analyzer-backend
+
+    ports:
+      - "8000:8000"
+
+    env_file:
+      - ./backend/.env
+
+    depends_on:
+      - mongodb
+
+    volumes:
+      - ./backend:/app
+
+  frontend:
+    build:
+      context: ./frontend
+
+    container_name: repo-analyzer-frontend
+
+    ports:
+      - "5173:5173"
+
+    environment:
+      - VITE_API_URL=http://localhost:8000
+
+    depends_on:
+      - backend
+
+    volumes:
+      - ./frontend:/app
+      - /app/node_modules
+
+volumes:
+  mongodb_data:
