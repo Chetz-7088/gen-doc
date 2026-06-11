@@ -61,4 +61,26 @@ export const loginUser = (
     password
   });
 
+export const createReport = (
+  url: string,
+  paths: string[]
+) =>
+  API.post("/reports/create", {
+    url,
+    paths
+  });
+
+export const getReports = () =>
+  API.get("/reports");
+
+export const getReport = (
+  reportId: string
+) =>
+  API.get(`/reports/${reportId}`);
+
+export const deleteReport = (
+  reportId: string
+) =>
+  API.delete(`/reports/${reportId}`);
+
 export default API;
