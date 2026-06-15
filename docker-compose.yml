@@ -38,7 +38,7 @@ services:
       - "5173:5173"
 
     environment:
-      - VITE_API_URL=http://localhost:8000
+      - VITE_API_URL=https://gen-doc-backend.up.railway.app
 
     depends_on:
       - backend
