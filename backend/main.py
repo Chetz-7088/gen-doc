@@ -13,6 +13,7 @@ app = FastAPI()
 
 origins = [
     os.getenv("FRONTEND_URL"),
+    os.getenv("DEPLOYED_FRONTEND_URL")
 ]
 
 app.add_middleware(
