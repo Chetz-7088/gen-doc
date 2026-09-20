@@ -3,6 +3,7 @@ from auth.dependencies import get_current_user
 from database.report_collection import report_collection
 from models.report_schema import CreateReportRequest
 from services.report_service import process_report
+from utils.doc_writer import delete_documented_files
 from datetime import datetime
 from bson import ObjectId
 
@@ -115,6 +116,8 @@ async def delete_report(
         "_id": ObjectId(report_id),
         "user_id": user["id"]
     })
+
+    delete_documented_files(report_id)
 
     return {
         "message": "Report deleted"

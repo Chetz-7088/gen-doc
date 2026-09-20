@@ -1,6 +1,10 @@
-import { createApp } from 'vue'
-import App from './App.vue'
-import router from './router'
-import './style.css'
+import { createApp } from "vue";
+import { createPinia } from "pinia";
 
-createApp(App).use(router).mount('#app')
+import App from "./App.vue";
+import router from "./router";
+
+import "highlight.js/styles/github-dark.css";
+import "./style.css";
+
+createApp(App).use(createPinia()).use(router).mount("#app");

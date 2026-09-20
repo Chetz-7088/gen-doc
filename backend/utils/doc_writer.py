@@ -1,4 +1,5 @@
 from pathlib import Path
+import shutil
 
 SOURCE_ROOT = Path("doc_files")
 
@@ -25,3 +26,9 @@ def save_documented_file(report_id: str, original_path: str, content: str) -> st
     output_path.write_text(content, encoding="utf-8")
 
     return str(output_path)
+
+
+def delete_documented_files(report_id: str) -> None:
+    report_dir = SOURCE_ROOT / report_id
+
+    shutil.rmtree(report_dir, ignore_errors=True)

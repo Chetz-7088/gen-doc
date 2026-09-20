@@ -1,12 +1,8 @@
 import re
-import ast
 import traceback
 
-from google import genai
-from config.settings import GEMINI_API_KEY
-
 from groq import Groq
-from config.settings import GROQ_API_KEY
+from config.settings import GROQ_API_KEY, GROQ_MODEL
 
 from ai.prompts.repo_prompts import (
     build_file_docstring_prompt,
@@ -14,42 +10,23 @@ from ai.prompts.repo_prompts import (
 )
 
 from ai.utils.chunking import chunk_file_content
+from ai.utils.language import validate_documented_code
 from ai.utils.file_filters import should_skip_file
 from utils.doc_writer import save_documented_file
 from utils.html_generator import generate_html
 
-client = genai.Client(api_key=GEMINI_API_KEY)
 groq_client = Groq(api_key=GROQ_API_KEY)
 
-MODEL = "gemini-2.5-flash"
-
 def generate_ai_response(prompt):
-    
-    # response = client.models.generate_content(
-    #     model=MODEL,
-    #     contents=prompt,
-    #     config={
-    #         "temperature": 0.2,
-    #         "max_output_tokens": 8192
-    #     }
-    # )
-    
     response = groq_client.chat.completions.create(
-        model="llama-3.3-70b-versatile",
+        model=GROQ_MODEL,
         messages=[
             {
-                "role":"user",
-                "content":prompt
+                "role": "user",
+                "content": prompt
             }
         ],
-        temperature=0.2,
-        # max_output_tokens=8192
-        
-        # recommeded models:
-        # llama-3.3-70b-v~ersatile
-        # llama-3.1-8b-instant
-        # deepseek-r1-distill-llama-70b
-        # qwen/qwen3-32b
+        temperature=0.2
     )
     
     text = response.choices[0].message.content or ""
@@ -96,9 +73,12 @@ def analyze_repository(report_id, files):
             )
             
             try:
-                ast.parse(documented_code)
-            except SyntaxError as e:
-                raise Exception(f"Syntax error in documented code: {e}")
+                validate_documented_code(
+                    file["path"],
+                    documented_code
+                )
+            except (SyntaxError, ValueError) as e:
+                raise Exception(f"Invalid documented code: {e}")
             
             saved_path = save_documented_file(
                 report_id,

@@ -113,6 +113,14 @@ pre{
 
 {% endfor %}
 
+{% if source_code %}
+
+<h2>Source Code</h2>
+
+<pre>{{ source_code|e }}</pre>
+
+{% endif %}
+
 </body>
 
 </html>

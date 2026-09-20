@@ -1,7 +1,12 @@
+from ai.utils.language import get_language_info
+
+
 def build_file_docstring_prompt(path, content):
 
+    lang = get_language_info(path)
+
     return f"""
-You are a Senior Python Software Engineer.
+You are a Senior {lang['name']} Software Engineer.
 
 Your job is to rewrite this source code into production-quality documented code.
 
@@ -18,6 +23,7 @@ Requirements:
 - Never truncate the output.
 - Preserve all executable code.
 - Preserve imports.
+- Keep every line in {lang['name']} — do NOT translate, transpile or convert the code to another language.
 - Preserve formatting whenever possible.
 - Never remove logic.
 - Never rename variables.
@@ -25,26 +31,20 @@ Requirements:
 
 Documentation requirements:
 
-1. Add a module docstring.
-2. Every class MUST have a Google-style docstring.
-3. Every function MUST have a Google-style docstring.
-4. Every async function MUST have a Google-style docstring.
-5. Every public method MUST have a docstring.
-6. Add Args, Returns and Raises sections whenever applicable.
-7. Explain WHY the function exists, not only WHAT it does.
-8. Keep existing comments.
-9. Improve poor comments when appropriate.
+{lang['doc_style']}
+
+- Keep existing comments.
+- Improve poor comments when appropriate.
 
 Output requirements:
 
-Return ONLY valid Python source code.
+{lang['output_rule']}
 
-Do not wrap in markdown.
-
-Do not explain anything outside the code.
-
-The returned file must compile successfully.
+- Do not wrap the output in markdown code fences.
+- Do not explain anything outside the code.
+- The returned file must compile successfully.
 """
+
 
 def build_repo_summary_prompt(file_summaries):
 
