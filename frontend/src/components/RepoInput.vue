@@ -12,14 +12,20 @@ const loadRepo = async () => {
 
   console.log(repoUrl.value);
 
-  const res = await getRepoTree(repoUrl.value);
+  try {
+    const res = await getRepoTree(repoUrl.value);
 
-  emit("loaded", {
-    tree: res.data.tree,
-    url: repoUrl.value
-  });
-
-  loading.value = false;
+    console.log(res);
+  
+    emit("loaded", {
+      tree: res.data.tree,
+      url: repoUrl.value
+    });
+  } catch (error) {
+    console.error("Error loading repo:", error);
+  } finally {
+    loading.value = false;
+  }
 };
 </script>
 

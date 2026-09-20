@@ -1,4 +1,5 @@
 from fastapi import FastAPI, HTTPException, Depends
+from ai.utils.file_filters import should_skip_file
 from models.schemas import RepoRequest, FileRequest
 from services.repo_service import build_tree_form_fs, read_file
 from utils.git_handler import clone_repo, cleanup_repo
@@ -68,6 +69,11 @@ async def analyze_repo(payload: FileRequest, user=Depends(get_current_user)):
         
         for path in payload.paths:
             content = read_file(repo_path, path)
+            
+            files_data = [
+                f for f in files_data
+                if not should_skip_file(f["path"])
+            ]
             
             files_data.append({
                 "path": path,

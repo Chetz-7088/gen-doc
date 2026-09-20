@@ -35,7 +35,7 @@ async def process_report(report_id: str, repo_url: str, paths: list):
                 "content": content
             })
             
-        analysis = analyze_repository(files_data)
+        analysis = analyze_repository(report_id, files_data)
         
         await report_collection.update_one(
             {
@@ -45,7 +45,7 @@ async def process_report(report_id: str, repo_url: str, paths: list):
                 "$set": {
                     "status": "completed",
                     "file_summaries": analysis[
-                        "file_summaries"
+                        "documented_files"
                     ],
                     "final_analysis": analysis[
                         "final_analysis"

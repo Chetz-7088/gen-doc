@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+
+<html>
+
+<head>
+
+<meta charset="utf-8">
+
+<title>{{ module_name }}</title>
+
+<style>
+
+body{
+    font-family:Arial;
+    max-width:1100px;
+    margin:auto;
+    padding:40px;
+    background:#fafafa;
+}
+
+pre{
+
+    background:#efefef;
+
+    padding:10px;
+
+}
+
+.function{
+
+    border-left:4px solid #4285f4;
+
+    background:white;
+
+    padding:20px;
+
+    margin-bottom:20px;
+
+}
+
+.class{
+
+    border-left:4px solid #34a853;
+
+    background:white;
+
+    padding:20px;
+
+    margin-bottom:20px;
+
+}
+
+</style>
+
+</head>
+
+<body>
+
+<h1>{{ module_name }}</h1>
+
+<p>{{ module_doc }}</p>
+
+<h2>Functions</h2>
+
+{% for function in functions %}
+
+<div class="function">
+
+<h3>
+    {% if function.is_async %}
+    async 
+    {% endif %}
+    {{ function.name }}
+</h3>
+
+<p>{{ function.docstring }}</p>
+
+<b>Arguments</b>
+
+<ul>
+
+{% for arg in function.arguments %}
+
+<li>{{ arg }}</li>
+
+{% endfor %}
+
+</ul>
+
+</div>
+
+{% endfor %}
+
+<h2>Classes</h2>
+
+{% for class in classes %}
+
+<div class="class">
+
+<h3>{{ class.name }}</h3>
+
+<p>{{ class.docstring }}</p>
+
+{% for method in class.methods %}
+
+<h4>{{ method.name }}</h4>
+
+<p>{{ method.docstring }}</p>
+
+{% endfor %}
+
+</div>
+
+{% endfor %}
+
+</body>
+
+</html>
