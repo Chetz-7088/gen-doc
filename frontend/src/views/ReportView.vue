@@ -24,10 +24,13 @@ const report = ref<Report | null>(null);
 const loading = ref(true);
 const error = ref("");
 const deleting = ref(false);
+const analyzing = ref(false);
 
 const activePath = ref<string | null>(null);
 const activeTab = ref<"documented" | "original">("documented");
 const viewTab = ref<"code" | "analysis">("code");
+
+const analysisEnabled = ref(true);
 
 const { start } = usePolling(
   async () => {
@@ -46,6 +49,8 @@ async function loadReport(): Promise<boolean> {
   report.value = data;
 
   const done = data.status === "completed" || data.status === "failed";
+
+  analyzing.value = data.status === "analyzing";
 
   if (!activePath.value) {
     const first = data.file_summaries.find(
@@ -83,6 +88,12 @@ const isDone = computed(() => {
 
 const documentedFiles = computed(() => report.value?.file_summaries ?? []);
 
+const hasDocResults = computed(() => documentedFiles.value.length > 0);
+
+const progress = computed(() => report.value?.progress);
+
+const isAnalyzing = computed(() => status.value === "analyzing");
+
 const activeDocumented = computed(() =>
   documentedFiles.value.find((f) => f.path === activePath.value)
 );
@@ -117,10 +128,46 @@ const hasOriginal = computed(
   () => typeof activeOriginal.value === "string"
 );
 
+const analysisFailed = computed(
+  () => report.value?.analysis_status === "failed"
+);
+
+const analysisError = computed(() => report.value?.analysis_error);
+
+const showAnalysisCard = computed(
+  () =>
+    !isAnalyzing.value &&
+    status.value === "completed" &&
+    !report.value?.final_analysis &&
+    (report.value?.analysis_status === "pending" ||
+      report.value?.analysis_status === "failed" ||
+      report.value?.analysis_status == null)
+);
+
 const pickFile = (path: string) => {
   activePath.value = path;
   activeTab.value = "documented";
   viewTab.value = "code";
+};
+
+const runAnalysis = async () => {
+  if (!analysisEnabled.value || analyzing.value) {
+    return;
+  }
+
+  analyzing.value = true;
+
+  try {
+    await reportService.analyze(reportId);
+
+    toast.success("Architecture analysis started.");
+
+    await loadReport();
+    start();
+  } catch (err) {
+    toast.error(extractError(err, "Could not start analysis."));
+    analyzing.value = false;
+  }
 };
 
 const remove = async () => {
@@ -191,8 +238,8 @@ const remove = async () => {
         </button>
       </div>
 
-      <!-- Not finished yet -->
-      <div v-if="!isDone" class="card p-8">
+      <!-- Waiting / no results yet -->
+      <div v-if="!isDone && !hasDocResults" class="card p-8">
         <div class="flex flex-col items-center gap-2">
           <StatusBadge :status="status" />
           <h2 class="mt-2 text-lg font-semibold text-white">
@@ -203,8 +250,8 @@ const remove = async () => {
             }}
           </h2>
           <p class="max-w-md text-center text-sm text-slate-400">
-            Cloning, rewriting files and validating output. This page refreshes
-            automatically — it usually takes less than a minute.
+            Cloning, reading and rewriting files in order — completed files appear
+            here as they finish.
           </p>
         </div>
 
@@ -215,11 +262,11 @@ const remove = async () => {
         </div>
       </div>
 
-      <!-- Failed -->
+      <!-- Report failed entirely (clone/read crash) -->
       <div v-else-if="status === 'failed'" class="card p-8">
         <h2 class="text-lg font-semibold text-rose-300">Report failed</h2>
         <p class="mt-2 text-sm text-slate-400">
-          The repository could not be documented. Check the files below for error details.
+          The repository could not be cloned or read. Please check the URL and try again.
         </p>
 
         <div v-if="failedCount > 0" class="mt-6 space-y-2">
@@ -234,7 +281,7 @@ const remove = async () => {
         </div>
       </div>
 
-      <!-- Completed workspace -->
+      <!-- Workspace: live during processing, full view once done -->
       <div v-else class="grid gap-6 lg:grid-cols-12">
         <!-- File list -->
         <aside class="card flex h-fit flex-col lg:sticky lg:top-20 lg:col-span-3">
@@ -257,9 +304,30 @@ const remove = async () => {
                 {{ failedCount }} failed
               </span>
             </div>
+
+            <div v-if="!isDone && progress" class="mt-3">
+              <p class="text-xs text-slate-400">
+                {{ progress.completed }} of {{ progress.total }} files documented
+              </p>
+              <div class="mt-1 h-1.5 overflow-hidden rounded-full bg-white/10">
+                <div
+                  class="h-full rounded-full bg-indigo-400 transition-all"
+                  :style="{
+                    width: `${progress.total ? (progress.completed / progress.total) * 100 : 0}%`,
+                  }"
+                ></div>
+              </div>
+              <p v-if="progress.current_file" class="mt-1 truncate font-mono text-[10px] text-amber-300/80">
+                documenting {{ progress.current_file }}…
+              </p>
+            </div>
           </div>
 
           <div class="code-scroll max-h-[62vh] overflow-y-auto p-2">
+            <p v-if="documentedFiles.length === 0" class="px-2.5 py-2 text-sm text-slate-500">
+              No files documented yet.
+            </p>
+
             <button
               v-for="file in documentedFiles"
               :key="file.path"
@@ -286,6 +354,20 @@ const remove = async () => {
 
         <!-- Main workspace -->
         <div class="flex flex-col gap-3 lg:col-span-9">
+          <!-- Analyzing banner -->
+          <div
+            v-if="isAnalyzing"
+            class="card flex items-center gap-3 border-sky-400/20 p-4"
+          >
+            <svg class="h-4 w-4 shrink-0 animate-spin text-sky-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3">
+              <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor"></circle>
+              <path d="M12 2a10 10 0 0 1 10 10" stroke="currentColor" stroke-linecap="round"></path>
+            </svg>
+            <span class="text-sm text-sky-200">
+              Architecture analysis in progress — building the repo overview…
+            </span>
+          </div>
+
           <!-- Primary tabs -->
           <div class="card flex items-center gap-2 px-3 py-2.5">
             <div class="flex shrink-0 gap-1 rounded-lg bg-white/5 p-1">
@@ -307,6 +389,7 @@ const remove = async () => {
                     ? 'bg-indigo-500/80 text-white'
                     : 'text-slate-400 hover:text-white'
                 "
+                :disabled="!report.final_analysis"
                 @click="viewTab = 'analysis'"
               >
                 Architecture analysis
@@ -314,6 +397,45 @@ const remove = async () => {
             </div>
 
             <span class="chip ml-auto hidden text-indigo-300 sm:inline-flex">AI</span>
+          </div>
+
+          <!-- Analysis card: offer the optional repo-level analysis once docs are done -->
+          <div v-if="showAnalysisCard" class="card border-indigo-400/20 p-5">
+            <div class="flex flex-wrap items-start justify-between gap-4">
+              <div class="min-w-0 flex-1">
+                <h3 class="text-sm font-semibold text-indigo-300">
+                  Architecture analysis
+                </h3>
+                <p class="mt-1 text-sm text-slate-400">
+                  All {{ completedCount }} files are documented. Want a repo-level
+                  overview of architecture, data flow and dependencies as well?
+                </p>
+
+                <p
+                  v-if="analysisFailed"
+                  class="mt-3 rounded-lg border border-rose-400/20 bg-rose-500/10 px-3 py-2 text-xs text-rose-300"
+                >
+                  Previous analysis failed: {{ analysisError }}
+                </p>
+              </div>
+
+              <label class="flex shrink-0 cursor-pointer items-center gap-2 text-sm text-slate-300">
+                <input
+                  v-model="analysisEnabled"
+                  type="checkbox"
+                  class="h-4 w-4 rounded accent-indigo-500"
+                />
+                Generate analysis
+              </label>
+            </div>
+
+            <button
+              class="btn-primary btn-md mt-4"
+              :disabled="!analysisEnabled || analyzing"
+              @click="runAnalysis"
+            >
+              {{ analyzing ? "Starting…" : "Run architecture analysis" }}
+            </button>
           </div>
 
           <!-- Code view -->
@@ -356,6 +478,13 @@ const remove = async () => {
             >
               This file failed to document:
               <span class="mt-1 block">{{ activeDocumented.error }}</span>
+            </div>
+
+            <div
+              v-else-if="!activeDocumented"
+              class="card p-6 text-sm text-slate-500"
+            >
+              No file selected yet — pick one from the list.
             </div>
 
             <CodeViewer

@@ -21,6 +21,12 @@ const CONFIG: Record<
     dot: "bg-amber-400",
     pulse: true,
   },
+  analyzing: {
+    label: "Analyzing",
+    classes: "border-sky-400/30 bg-sky-500/10 text-sky-300",
+    dot: "bg-sky-400",
+    pulse: true,
+  },
   completed: {
     label: "Completed",
     classes: "border-emerald-400/30 bg-emerald-500/10 text-emerald-300",

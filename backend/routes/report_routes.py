@@ -2,7 +2,7 @@ from fastapi import APIRouter, Depends, BackgroundTasks, HTTPException
 from auth.dependencies import get_current_user
 from database.report_collection import report_collection
 from models.report_schema import CreateReportRequest
-from services.report_service import process_report
+from services.report_service import process_report, run_analysis
 from utils.doc_writer import delete_documented_files
 from datetime import datetime
 from bson import ObjectId
@@ -33,6 +33,16 @@ async def create_report(
         "final_analysis": "",
 
         "files": [],
+
+        "progress": {
+            "total": len(payload.paths),
+            "completed": 0,
+            "current_file": None
+        },
+
+        "analysis_status": "pending",
+
+        "analysis_error": None,
 
         "created_at": datetime.utcnow(),
 
@@ -82,6 +92,53 @@ async def get_reports(
         reports.append(report)
 
     return reports
+
+
+@router.post("/{report_id}/analyze")
+async def analyze_report(
+    report_id: str,
+    background_tasks: BackgroundTasks,
+    user=Depends(get_current_user)
+):
+
+    report = await report_collection.find_one({
+        "_id": ObjectId(report_id),
+        "user_id": user["id"]
+    })
+
+    if not report:
+        raise HTTPException(
+            status_code=404,
+            detail="Report not found"
+        )
+
+    if report.get("status") == "analyzing":
+        raise HTTPException(
+            status_code=409,
+            detail="Analysis already in progress"
+        )
+
+    if report.get("status") != "completed":
+        raise HTTPException(
+            status_code=400,
+            detail="Report documentation must finish before analysis"
+        )
+
+    if report.get("analysis_status") == "completed":
+        raise HTTPException(
+            status_code=409,
+            detail="Analysis already completed"
+        )
+
+    background_tasks.add_task(
+        run_analysis,
+        report_id
+    )
+
+    return {
+        "message": "Analysis started",
+        "report_id": report_id
+    }
 
 
 @router.get("/{report_id}")

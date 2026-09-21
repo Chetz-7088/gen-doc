@@ -18,6 +18,13 @@ export const reportService = {
     return http.get<Report, AxiosResponse<Report>>(`/reports/${id}`);
   },
 
+  analyze(id: string) {
+    return http.post<
+      { message: string; report_id: string },
+      AxiosResponse<{ message: string; report_id: string }>
+    >(`/reports/${id}/analyze`);
+  },
+
   remove(id: string) {
     return http.delete<{ message: string }, AxiosResponse<{ message: string }>>(
       `/reports/${id}`

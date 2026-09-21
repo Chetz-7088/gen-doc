@@ -10,7 +10,13 @@ export interface RepoTreeNode {
 
 export type RepoTree = Record<string, RepoTreeNode>;
 
-export type ReportStatus = "queued" | "processing" | "completed" | "failed";
+export type ReportStatus = "queued" | "processing" | "analyzing" | "completed" | "failed";
+
+export interface ReportProgress {
+  total: number;
+  completed: number;
+  current_file: string | null;
+}
 
 export interface ReportSourceFile {
   path: string;
@@ -37,6 +43,9 @@ export interface Report {
   files: ReportSourceFile[];
   created_at: string;
   completed_at: string | null;
+  progress?: ReportProgress;
+  analysis_status?: "pending" | "running" | "completed" | "failed";
+  analysis_error?: string | null;
 }
 
 export interface CreateReportResponse {

@@ -1,21 +1,13 @@
 from ai.utils.language import get_language_info
 
 
-def build_file_docstring_prompt(path, content):
-
+def build_documentation_system_prompt(path):
     lang = get_language_info(path)
 
     return f"""
 You are a Senior {lang['name']} Software Engineer.
 
-Your job is to rewrite this source code into production-quality documented code.
-
-FILE:
-{path}
-
-SOURCE CODE:
-
-{content}
+Your job is to rewrite source code into production-quality documented code.
 
 Requirements:
 
@@ -46,16 +38,22 @@ Output requirements:
 """
 
 
-def build_repo_summary_prompt(file_summaries):
-
+def build_documentation_user_prompt(path, content):
     return f"""
+FILE:
+{path}
+
+SOURCE CODE:
+
+{content}
+"""
+
+
+def build_analysis_system_prompt():
+    return """
 You are a software architect.
 
-Analyze these file summaries and explain the repository architecture.
-
-FILE SUMMARIES:
-
-{file_summaries}
+Analyze the file summaries provided and explain the repository architecture.
 
 Tasks:
 1. Explain overall architecture
@@ -69,3 +67,26 @@ Tasks:
 
 Return detailed markdown.
 """
+
+
+def build_analysis_user_prompt(file_summaries, total_budget_tokens):
+    budget_chars = total_budget_tokens * 4
+
+    combined = []
+    used = 0
+
+    for summary in file_summaries:
+        block = str(summary["content"] or "")
+
+        if used + len(block) > budget_chars:
+            remaining = budget_chars - used
+
+            if remaining > 200:
+                combined.append(block[:remaining])
+
+            break
+
+        combined.append(block)
+        used += len(block)
+
+    return f"FILE SUMMARIES:\n\n{''.join(combined)}"
