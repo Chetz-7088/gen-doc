@@ -44,6 +44,8 @@ async def create_report(
 
         "analysis_error": None,
 
+        "ai_log": [],
+
         "created_at": datetime.utcnow(),
 
         "completed_at": None

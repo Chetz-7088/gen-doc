@@ -1,0 +1,128 @@
+INFO:     Will watch for changes in these directories: ['/home/vboxuser/Desktop/gen-doc/backend']
+INFO:     Uvicorn running on http://127.0.0.1:8000 (Press CTRL+C to quit)
+INFO:     Started reloader process [37551] using StatReload
+INFO:     Started server process [37554]
+INFO:     Waiting for application startup.
+INFO:     Application startup complete.
+INFO:     Shutting down
+INFO:     Waiting for application shutdown.
+INFO:     Application shutdown complete.
+INFO:     Finished server process [37554]
+INFO:     Stopping reloader process [37551]
+INFO:     Will watch for changes in these directories: ['/home/vboxuser/Desktop/gen-doc/backend']
+INFO:     Uvicorn running on http://127.0.0.1:8000 (Press CTRL+C to quit)
+INFO:     Started reloader process [37719] using StatReload
+INFO:     Started server process [37721]
+INFO:     Waiting for application startup.
+INFO:     Application startup complete.
+INFO:     127.0.0.1:33734 - "GET / HTTP/1.1" 200 OK
+INFO:     127.0.0.1:38442 - "OPTIONS /reports/6ab57e55374742de51dd89c2 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:38452 - "GET /reports/6ab57e55374742de51dd89c2 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:38452 - "GET /reports/6ab57e55374742de51dd89c2 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:38452 - "GET /reports/6ab57e55374742de51dd89c2 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:38452 - "GET /reports/6ab57e55374742de51dd89c2 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58474 - "GET /reports/6ab57e55374742de51dd89c2 HTTP/1.1" 200 OK
+WARNING:  StatReload detected changes in 'ai/utils/chunking.py'. Reloading...
+INFO:     Shutting down
+INFO:     Waiting for application shutdown.
+INFO:     Application shutdown complete.
+INFO:     Finished server process [37721]
+INFO:     Started server process [39052]
+INFO:     Waiting for application startup.
+INFO:     Application startup complete.
+WARNING:  StatReload detected changes in 'ai/services/ai_service.py'. Reloading...
+INFO:     Shutting down
+INFO:     Waiting for application shutdown.
+INFO:     Application shutdown complete.
+INFO:     Finished server process [39052]
+INFO:     Started server process [39109]
+INFO:     Waiting for application startup.
+INFO:     Application startup complete.
+WARNING:  StatReload detected changes in 'ai/services/ai_service.py'. Reloading...
+INFO:     Shutting down
+INFO:     Waiting for application shutdown.
+INFO:     Application shutdown complete.
+INFO:     Finished server process [39109]
+INFO:     Started server process [39165]
+INFO:     Waiting for application startup.
+INFO:     Application startup complete.
+WARNING:  StatReload detected changes in 'config/settings.py'. Reloading...
+INFO:     Shutting down
+INFO:     Waiting for application shutdown.
+INFO:     Application shutdown complete.
+INFO:     Finished server process [39165]
+INFO:     Started server process [39232]
+INFO:     Waiting for application startup.
+INFO:     Application startup complete.
+INFO:     127.0.0.1:53110 - "GET / HTTP/1.1" 200 OK
+INFO:     127.0.0.1:41840 - "OPTIONS /reports/6ab57e55374742de51dd89c2 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:41846 - "GET /reports/6ab57e55374742de51dd89c2 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:45514 - "OPTIONS /reports HTTP/1.1" 200 OK
+INFO:     127.0.0.1:45528 - "GET /reports HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56294 - "OPTIONS /repo/tree HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56302 - "POST /repo/tree HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52354 - "OPTIONS /reports/create HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52368 - "POST /reports/create HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52368 - "OPTIONS /reports/6ab58bbb1f03172de5263ef2 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52354 - "GET /reports/6ab58bbb1f03172de5263ef2 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52354 - "GET /reports/6ab58bbb1f03172de5263ef2 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52354 - "GET /reports/6ab58bbb1f03172de5263ef2 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52354 - "GET /reports/6ab58bbb1f03172de5263ef2 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52354 - "GET /reports/6ab58bbb1f03172de5263ef2 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52354 - "GET /reports/6ab58bbb1f03172de5263ef2 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52354 - "GET /reports/6ab58bbb1f03172de5263ef2 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52354 - "GET /reports/6ab58bbb1f03172de5263ef2 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52354 - "GET /reports/6ab58bbb1f03172de5263ef2 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52354 - "GET /reports/6ab58bbb1f03172de5263ef2 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52354 - "GET /reports/6ab58bbb1f03172de5263ef2 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52354 - "GET /reports/6ab58bbb1f03172de5263ef2 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52354 - "GET /reports/6ab58bbb1f03172de5263ef2 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52354 - "GET /reports/6ab58bbb1f03172de5263ef2 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52354 - "GET /reports/6ab58bbb1f03172de5263ef2 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55340 - "GET /reports/6ab58bbb1f03172de5263ef2 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55340 - "GET /reports/6ab58bbb1f03172de5263ef2 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55340 - "GET /reports/6ab58bbb1f03172de5263ef2 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55340 - "GET /reports/6ab58bbb1f03172de5263ef2 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55340 - "GET /reports/6ab58bbb1f03172de5263ef2 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55340 - "GET /reports/6ab58bbb1f03172de5263ef2 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55340 - "GET /reports/6ab58bbb1f03172de5263ef2 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55340 - "GET /reports/6ab58bbb1f03172de5263ef2 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55340 - "GET /reports/6ab58bbb1f03172de5263ef2 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55340 - "GET /reports/6ab58bbb1f03172de5263ef2 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:43650 - "OPTIONS /reports/6ab58bbb1f03172de5263ef2/analyze HTTP/1.1" 200 OK
+INFO:     127.0.0.1:43650 - "POST /reports/6ab58bbb1f03172de5263ef2/analyze HTTP/1.1" 200 OK
+INFO:     127.0.0.1:43650 - "GET /reports/6ab58bbb1f03172de5263ef2 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:43650 - "GET /reports/6ab58bbb1f03172de5263ef2 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:43650 - "GET /reports/6ab58bbb1f03172de5263ef2 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:43650 - "GET /reports/6ab58bbb1f03172de5263ef2 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:43650 - "GET /reports/6ab58bbb1f03172de5263ef2 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:43650 - "GET /reports/6ab58bbb1f03172de5263ef2 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:43650 - "GET /reports/6ab58bbb1f03172de5263ef2 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:43650 - "GET /reports/6ab58bbb1f03172de5263ef2 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:43650 - "GET /reports/6ab58bbb1f03172de5263ef2 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:43650 - "GET /reports/6ab58bbb1f03172de5263ef2 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:43650 - "GET /reports/6ab58bbb1f03172de5263ef2 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:43650 - "GET /reports/6ab58bbb1f03172de5263ef2 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:43650 - "GET /reports/6ab58bbb1f03172de5263ef2 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:43650 - "GET /reports/6ab58bbb1f03172de5263ef2 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:43650 - "GET /reports/6ab58bbb1f03172de5263ef2 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:43650 - "GET /reports/6ab58bbb1f03172de5263ef2 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:43650 - "GET /reports/6ab58bbb1f03172de5263ef2 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:46628 - "GET /docs HTTP/1.1" 200 OK
+INFO:     127.0.0.1:46628 - "GET /openapi.json HTTP/1.1" 200 OK
+INFO:     127.0.0.1:43650 - "GET /reports/6ab58bbb1f03172de5263ef2 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:43650 - "GET /reports/6ab58bbb1f03172de5263ef2 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:43650 - "GET /reports/6ab58bbb1f03172de5263ef2 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:43650 - "GET /reports/6ab58bbb1f03172de5263ef2 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:43650 - "GET /reports/6ab58bbb1f03172de5263ef2 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:43650 - "GET /reports/6ab58bbb1f03172de5263ef2 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:43650 - "GET /reports/6ab58bbb1f03172de5263ef2 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:43650 - "GET /reports/6ab58bbb1f03172de5263ef2 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:43650 - "GET /reports/6ab58bbb1f03172de5263ef2 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:43650 - "GET /reports/6ab58bbb1f03172de5263ef2 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:43650 - "GET /reports/6ab58bbb1f03172de5263ef2 HTTP/1.1" 200 OK
+INFO:     Shutting down
+INFO:     Waiting for application shutdown.
+INFO:     Application shutdown complete.
+INFO:     Finished server process [39232]
+INFO:     Stopping reloader process [37719]

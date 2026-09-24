@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+
+<html>
+
+<head>
+
+<meta charset="utf-8">
+
+<title>src_template</title>
+
+<style>
+
+body{
+    font-family:Arial;
+    max-width:1100px;
+    margin:auto;
+    padding:40px;
+    background:#fafafa;
+}
+
+pre{
+
+    background:#efefef;
+
+    padding:10px;
+
+}
+
+.function{
+
+    border-left:4px solid #4285f4;
+
+    background:white;
+
+    padding:20px;
+
+    margin-bottom:20px;
+
+}
+
+.class{
+
+    border-left:4px solid #34a853;
+
+    background:white;
+
+    padding:20px;
+
+    margin-bottom:20px;
+
+}
+
+</style>
+
+</head>
+
+<body>
+
+<h1>src_template</h1>
+
+<p>Template handling utilities.
+
+This module provides classes and functions to retrieve and render Jinja2
+templates used throughout the project.  It defines payload models for the
+different template types and a :class:`Template` class that encapsulates the
+logic for loading template files and rendering them with the supplied data.
+
+The module relies on configuration values defined in :pymod:`config.settings`
+and a logger obtained from :pymod:`logger`.</p>
+
+<h2>Functions</h2>
+
+
+
+<h2>Classes</h2>
+
+
+
+<div class="class">
+
+<h3>DeployDockerTemplatePayload</h3>
+
+<p>Payload for the *deploy docker* template.
+
+Attributes:
+    branch: Git branch to checkout. Defaults to ``"master"``.
+    runner: GitHub Actions runner label. Defaults to ``"ubuntu-latest"``.
+    image: Docker image name (required).
+    type: Deployment type (required).
+    host_port: Port on the host machine (required).
+    container_port: Port inside the container (required).</p>
+
+
+
+</div>
+
+
+
+<div class="class">
+
+<h3>InstallBashTemplatePayload</h3>
+
+<p>Payload for the *install bash* script template.
+
+Attributes:
+    ip: Target IP address. Defaults to ``"10.254.53.46"``.
+    port: Port number to use (required).
+    service: Name of the service to install (required).</p>
+
+
+
+</div>
+
+
+
+<div class="class">
+
+<h3>DockerfileNodeTemplatePayload</h3>
+
+<p>Payload for the *Dockerfile for Node* template.
+
+Attributes:
+    image: Base Docker image. Defaults to ``"node:20.19.4"``.
+    port: Port that the Node application will expose (required).</p>
+
+
+
+</div>
+
+
+
+<div class="class">
+
+<h3>Template</h3>
+
+<p>Utility class for retrieving and rendering Jinja2 templates.
+
+The class does not maintain any mutable state; it only provides helper
+methods that read configuration, load template files and render them with
+the supplied payload data.</p>
+
+
+
+<h4>__init__</h4>
+
+<p>Create a :class:`Template` instance.</p>
+
+
+
+<h4>get_templates</h4>
+
+<p>Return a dictionary containing all available template identifiers.
+
+Returns:
+    A dictionary with a single key ``"templates"`` whose value is a list
+    of template identifiers defined in :data:`settings.TEMPLATES`.
+
+Raises:
+    RuntimeError: If no templates are defined in the configuration.</p>
+
+
+
+<h4>get_template</h4>
+
+<p>Retrieve the raw content of a specific template file.
+
+Args:
+    template: The identifier of the template to fetch (e.g. ``"DEPLOY_DOCKER"``).
+
+Returns:
+    A dictionary with:
+        - ``"output"``: The raw template text.
+        - ``"filename"``: The template filename without the ``.j2`` suffix.
+
+Raises:
+    KeyError: If the requested template identifier does not exist.
+    FileNotFoundError: If the underlying template file cannot be read.</p>
+
+
+
+<h4>generate_deploy_docker_template</h4>
+
+<p>Render the *deploy docker* template with the supplied payload.
+
+Args:
+    payload: An instance of :class:`DeployDockerTemplatePayload` containing
+        the data required by the template.
+
+Returns:
+    A dictionary with:
+        - ``"output"``: Rendered template content.
+        - ``"filename"``: Target filename (template name without ``.j2``).
+
+Raises:
+    RuntimeError: If the template cannot be rendered.</p>
+
+
+
+<h4>generate_install_bash_template</h4>
+
+<p>Render the *install bash* script template with the supplied payload.
+
+Args:
+    payload: An instance of :class:`InstallBashTemplatePayload`.
+
+Returns:
+    A dictionary with rendered content and filename (without ``.j2``).
+
+Raises:
+    RuntimeError: If rendering fails.</p>
+
+
+
+<h4>generate_dockerfile_node_template</h4>
+
+<p>Render the *Dockerfile for Node* template with the supplied payload.
+
+Args:
+    payload: An instance of :class:`DockerfileNodeTemplatePayload`.
+
+Returns:
+    A dictionary containing the rendered Dockerfile content and the
+    filename (template name without ``.j2``).
+
+Raises:
+    RuntimeError: If the template cannot be rendered.</p>
+
+
+
+</div>
+
+
+
+
+
+</body>
+
+</html>

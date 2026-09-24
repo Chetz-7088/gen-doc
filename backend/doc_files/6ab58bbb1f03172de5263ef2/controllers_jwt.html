@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+
+<html>
+
+<head>
+
+<meta charset="utf-8">
+
+<title>controllers_jwt</title>
+
+<style>
+
+body{
+    font-family:Arial;
+    max-width:1100px;
+    margin:auto;
+    padding:40px;
+    background:#fafafa;
+}
+
+pre{
+
+    background:#efefef;
+
+    padding:10px;
+
+}
+
+.function{
+
+    border-left:4px solid #4285f4;
+
+    background:white;
+
+    padding:20px;
+
+    margin-bottom:20px;
+
+}
+
+.class{
+
+    border-left:4px solid #34a853;
+
+    background:white;
+
+    padding:20px;
+
+    margin-bottom:20px;
+
+}
+
+</style>
+
+</head>
+
+<body>
+
+<h1>controllers_jwt</h1>
+
+<p>controllers.jwt
+~~~~~~~~~~~~~~~~~~
+Controller module for handling JWT decoding operations.
+
+This module provides an asynchronous function `c_decode` that decodes a JWT
+payload using the `Jwt` utility class. It returns a success message and the
+decoded data, or raises an appropriate HTTP exception on failure.</p>
+
+<h2>Functions</h2>
+
+
+
+<div class="function">
+
+<h3>
+    
+    async 
+    
+    c_decode
+</h3>
+
+<p>Decode a JWT payload.
+
+This function attempts to decode the provided JWT `payload` using the
+`Jwt` utility. On success, it returns a tuple containing a success
+message and a dictionary with the decoded results. If an error occurs,
+the function either re‑raises the original exception (when debugging is
+enabled) or raises an `HTTPException` with a 500 status code.
+
+Args:
+    payload: The JWT payload to decode. The expected type depends on the
+        implementation of :class:`src.jwt.Jwt.decode`.
+
+Returns:
+    tuple: A pair ``(message, data)`` where ``message`` is a string
+    indicating success and ``data`` is a dictionary with a single key
+    ``"results"`` mapping to the decoded payload.
+
+Raises:
+    HTTPException: If decoding fails and ``settings.DEBUG`` is ``False``.
+    Exception: The original exception is re‑raised when ``settings.DEBUG``
+    is ``True``.</p>
+
+<b>Arguments</b>
+
+<ul>
+
+
+
+<li>payload</li>
+
+
+
+</ul>
+
+</div>
+
+
+
+<h2>Classes</h2>
+
+
+
+
+
+</body>
+
+</html>

@@ -32,6 +32,22 @@ export interface DocumentedFile {
   error?: string;
 }
 
+export type AiLogStatus = "started" | "success" | "error";
+
+export interface AiLogEntry {
+  _log_id: string;
+  timestamp: string;
+  phase: string;
+  detail: string;
+  model: string;
+  status: AiLogStatus;
+  estimated_tokens: number | null;
+  actual_tokens: number | null;
+  prompt: string;
+  response: string | null;
+  error: string | null;
+}
+
 export interface Report {
   _id: string;
   user_id: string;
@@ -40,12 +56,14 @@ export interface Report {
   status: ReportStatus;
   file_summaries: DocumentedFile[];
   final_analysis: string;
+  chunk_analysis?: string[];
   files: ReportSourceFile[];
   created_at: string;
   completed_at: string | null;
   progress?: ReportProgress;
   analysis_status?: "pending" | "running" | "completed" | "failed";
   analysis_error?: string | null;
+  ai_log?: AiLogEntry[];
 }
 
 export interface CreateReportResponse {

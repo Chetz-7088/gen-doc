@@ -1,13 +1,13 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from "vue";
 import { useRoute, useRouter } from "vue-router";
-import type { Report } from "../types";
+import type { AiLogEntry, Report } from "../types";
 import { reportService } from "../services/report.service";
 import { extractError } from "../services/http";
 import { useToastStore } from "../stores/toast";
 import { usePolling } from "../composables/usePolling";
-import { repoDisplayName, shortId } from "../utils/format";
-import { formatDateTime } from "../utils/time";
+import { fileName, repoDisplayName, shortId } from "../utils/format";
+import { formatDateTime, timeAgo } from "../utils/time";
 import { languageForPath } from "../utils/highlight";
 import StatusBadge from "../components/ui/StatusBadge.vue";
 import AppSpinner from "../components/ui/AppSpinner.vue";
@@ -30,7 +30,52 @@ const activePath = ref<string | null>(null);
 const activeTab = ref<"documented" | "original">("documented");
 const viewTab = ref<"code" | "analysis">("code");
 
-const analysisEnabled = ref(true);
+const analysisEnabled = ref(false);
+
+const logOpen = ref<Set<string>>(new Set());
+
+const aiLog = computed(() => report.value?.ai_log ?? []);
+
+const phaseLabel = (phase: string): string => {
+  switch (phase) {
+    case "document":
+      return "Documentation";
+    case "analysis-chunk":
+      return "Analysis · chunk";
+    case "analysis-merge":
+      return "Analysis · merge";
+    case "analysis-final":
+      return "Analysis · final";
+    default:
+      return phase;
+  }
+};
+
+const tokensText = (entry: AiLogEntry): string => {
+  const parts: string[] = [];
+
+  if (entry.estimated_tokens) {
+    parts.push(`est ${entry.estimated_tokens}`);
+  }
+
+  if (entry.actual_tokens) {
+    parts.push(`used ${entry.actual_tokens}`);
+  }
+
+  return parts.join(" · ") || "tokens unknown";
+};
+
+const toggleLog = (logId: string) => {
+  const next = new Set(logOpen.value);
+
+  if (next.has(logId)) {
+    next.delete(logId);
+  } else {
+    next.add(logId);
+  }
+
+  logOpen.value = next;
+};
 
 const { start } = usePolling(
   async () => {
@@ -338,6 +383,7 @@ const remove = async () => {
                   : 'hover:bg-white/5 text-slate-300'
               "
               @click="pickFile(file.path)"
+              :title="file.path"
             >
               <span
                 class="mt-0.5 h-2 w-2 shrink-0 rounded-full"
@@ -347,7 +393,14 @@ const remove = async () => {
                     : 'bg-rose-400'
                 "
               ></span>
-              <span class="min-w-0 truncate font-mono text-xs">{{ file.path }}</span>
+              <span class="min-w-0 flex-1 flex-col">
+                <span class="block truncate font-mono text-xs font-medium text-slate-200">
+                  {{ fileName(file.path) }}
+                </span>
+                <span class="block truncate font-mono text-[10px] text-slate-500">
+                  {{ file.path }}
+                </span>
+              </span>
             </button>
           </div>
         </aside>
@@ -366,6 +419,91 @@ const remove = async () => {
             <span class="text-sm text-sky-200">
               Architecture analysis in progress — building the repo overview…
             </span>
+          </div>
+
+          <!-- AI activity log (live view of every AI request; disappears once the final analysis is ready) -->
+          <div
+            v-if="(isAnalyzing || analysisFailed) && aiLog.length > 0"
+            class="card border-white/10 p-4"
+          >
+            <div class="flex items-center justify-between gap-3">
+              <h3 class="flex items-center gap-2 text-sm font-semibold tracking-wide text-slate-300 uppercase">
+                <svg
+                  v-if="isAnalyzing"
+                  class="h-3.5 w-3.5 animate-spin text-sky-400"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="3"
+                >
+                  <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor"></circle>
+                  <path d="M12 2a10 10 0 0 1 10 10" stroke="currentColor" stroke-linecap="round"></path>
+                </svg>
+                <svg v-else class="h-3.5 w-3.5 text-rose-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="12" cy="12" r="10"></circle>
+                  <line x1="12" y1="8" x2="12" y2="12"></line>
+                  <line x1="12" y1="16" x2="12.01" y2="16"></line>
+                </svg>
+                AI activity
+              </h3>
+              <span class="text-xs text-slate-500">{{ aiLog.length }} call(s)</span>
+            </div>
+
+            <div class="code-scroll mt-3 max-h-80 space-y-2 overflow-y-auto">
+              <div
+                v-for="entry in [...aiLog].reverse()"
+                :key="entry._log_id"
+                class="rounded-lg border border-white/10 bg-white/[0.02] px-3 py-2"
+              >
+                <button
+                  class="flex w-full items-center gap-2 text-left"
+                  @click="toggleLog(entry._log_id)"
+                >
+                  <span
+                    v-if="entry.status === 'started'"
+                    class="h-2 w-2 shrink-0 animate-pulse rounded-full bg-sky-400"
+                  ></span>
+                  <span
+                    v-else-if="entry.status === 'success'"
+                    class="h-2 w-2 shrink-0 rounded-full bg-emerald-400"
+                  ></span>
+                  <span
+                    v-else
+                    class="h-2 w-2 shrink-0 rounded-full bg-rose-400"
+                  ></span>
+
+                  <span class="min-w-0">
+                    <span class="block truncate font-mono text-xs font-medium text-slate-200">
+                      {{ phaseLabel(entry.phase) }}
+                      <span class="font-normal text-slate-400">· {{ entry.detail }}</span>
+                    </span>
+                    <span class="mt-0.5 block truncate font-mono text-[10px] text-slate-500">
+                      {{ tokensText(entry) }} · {{ entry.model }} · {{ timeAgo(entry.timestamp) }}
+                    </span>
+                  </span>
+                </button>
+
+                <div v-if="logOpen.has(entry._log_id)" class="mt-2 space-y-2 border-t border-white/10 pt-2">
+                  <details v-if="entry.prompt" class="group">
+                    <summary class="cursor-pointer text-xs font-semibold text-indigo-300 select-none">
+                      View request
+                    </summary>
+                    <pre class="code-scroll max-h-60 overflow-y-auto rounded-lg bg-black/40 p-3 font-mono text-[11px] leading-relaxed whitespace-pre-wrap break-words text-slate-300">{{ entry.prompt }}</pre>
+                  </details>
+
+                  <details v-if="entry.response" class="group">
+                    <summary class="cursor-pointer text-xs font-semibold text-emerald-300 select-none">
+                      View response
+                    </summary>
+                    <pre class="code-scroll max-h-60 overflow-y-auto rounded-lg bg-black/40 p-3 font-mono text-[11px] leading-relaxed whitespace-pre-wrap break-words text-slate-300">{{ entry.response }}</pre>
+                  </details>
+
+                  <div v-if="entry.error" class="rounded-lg border border-rose-400/20 bg-rose-500/10 px-3 py-2 text-xs text-rose-300">
+                    {{ entry.error }}
+                  </div>
+                </div>
+              </div>
+            </div>
           </div>
 
           <!-- Primary tabs -->

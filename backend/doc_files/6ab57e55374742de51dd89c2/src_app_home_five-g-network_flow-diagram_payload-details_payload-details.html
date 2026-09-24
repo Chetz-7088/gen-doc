@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+
+<html>
+
+<head>
+
+<meta charset="utf-8">
+
+<title>src_app_home_five-g-network_flow-diagram_payload-details_payload-details</title>
+
+<style>
+
+body{
+    font-family:Arial;
+    max-width:1100px;
+    margin:auto;
+    padding:40px;
+    background:#fafafa;
+}
+
+pre{
+
+    background:#efefef;
+
+    padding:10px;
+
+}
+
+.function{
+
+    border-left:4px solid #4285f4;
+
+    background:white;
+
+    padding:20px;
+
+    margin-bottom:20px;
+
+}
+
+.class{
+
+    border-left:4px solid #34a853;
+
+    background:white;
+
+    padding:20px;
+
+    margin-bottom:20px;
+
+}
+
+</style>
+
+</head>
+
+<body>
+
+<h1>src_app_home_five-g-network_flow-diagram_payload-details_payload-details</h1>
+
+<p>No module documentation provided.</p>
+
+<h2>Functions</h2>
+
+
+
+<h2>Classes</h2>
+
+
+
+
+
+<h2>Source Code</h2>
+
+<pre>&lt;!--
+  PayloadDetailsComponent Template
+  --------------------------------
+  This Angular template renders the details of a network packet within the
+  Five-G Network flow diagram view. It includes a header with navigation
+  controls, request context information, and a body that displays loading
+  states, error messages, or the packet payload details.
+
+  The template expects the following component properties:
+    - request:   An object containing packet metadata (filename, protocol,
+                 frame_number, etc.). May be undefined.
+    - loading:   Boolean flag indicating whether packet details are being fetched.
+    - error:     String containing an error message if fetching fails.
+
+  Component methods used in the template:
+    - goBack():  Navigates back to the flow diagram view.
+    - refresh(): Re-fetches the packet details.
+--&gt;
+
+&lt;div
+  class=&#34;flex h-full w-full flex-col overflow-hidden bg-white&#34;
+&gt;
+
+  &lt;!-- ========================================================= --&gt;
+  &lt;!-- HEADER                                                    --&gt;
+  &lt;!-- ========================================================= --&gt;
+
+  &lt;div
+    class=&#34;flex shrink-0 flex-wrap items-center justify-between gap-4 border-b border-gray-200 bg-white px-6 py-4&#34;
+  &gt;
+
+    &lt;!-- Title / back --&gt;
+
+    &lt;div class=&#34;flex min-w-0 items-center gap-3&#34;&gt;
+
+      &lt;!--
+        Back button
+        -------------
+        Returns the user to the flow diagram view.
+        Calls the component&#39;s goBack() method on click.
+      --&gt;
+      &lt;button
+        type=&#34;button&#34;
+        (click)=&#34;goBack()&#34;
+        class=&#34;flex h-9 shrink-0 items-center gap-1.5 rounded-md border border-gray-200 bg-white px-3 text-sm font-medium text-gray-700 transition hover:bg-gray-100&#34;
+        title=&#34;Back to flow diagram&#34;
+        aria-label=&#34;Back to flow diagram&#34;
+      &gt;
+        &lt;span aria-hidden=&#34;true&#34;&gt;←&lt;/span&gt;
+        Back
+      &lt;/button&gt;
+
+      &lt;h2
+        class=&#34;truncate text-xl font-semibold text-gray-900&#34;
+      &gt;
+        Packet Details
+      &lt;/h2&gt;
+
+    &lt;/div&gt;
+
+
+    &lt;!-- Request context --&gt;
+
+    @if (request) {
+
+      &lt;div
+        class=&#34;flex shrink-0 flex-wrap items-center gap-2 text-xs&#34;
+      &gt;
+
+        &lt;span
+          class=&#34;rounded-full bg-gray-100 px-2.5 py-1 font-medium text-gray-700&#34;
+          [title]=&#34;request.filename&#34;
+        &gt;
+          {{ request.filename }}
+        &lt;/span&gt;
+
+        &lt;span
+          class=&#34;rounded-full bg-blue-100 px-2.5 py-1 font-medium text-blue-700&#34;
+        &gt;
+          {{ request.proto || &#39;N/A&#39; }}
+        &lt;/span&gt;
+
+        &lt;span
+          class=&#34;rounded-full bg-indigo-100 px-2.5 py-1 font-medium text-indigo-700&#34;
+        &gt;
+          Frame: {{ request.frame_number }}
+        &lt;/span&gt;
+
+        &lt;!--
+          Refresh button
+          ---------------
+          Re-fetches the packet details by invoking the component&#39;s refresh()
+          method. Disabled while a fetch operation is in progress.
+        --&gt;
+        &lt;button
+          type=&#34;button&#34;
+          (click)=&#34;refresh()&#34;
+          [disabled]=&#34;loading&#34;
+          class=&#34;flex h-8 items-center rounded-md border border-gray-200 bg-white px-3 text-xs font-medium text-gray-600 transition hover:bg-gray-100 disabled:cursor-not-allowed disabled:opacity-40&#34;
+          title=&#34;Refresh&#34;
+          aria-label=&#34;Refresh payload details&#34;
+        &gt;
+          Refresh
+        &lt;/button&gt;
+
+      &lt;/div&gt;
+
+    }
+
+  &lt;/div&gt;
+
+
+  &lt;!-- ========================================================= --&gt;
+  &lt;!-- BODY                                                      --&gt;
+  &lt;!-- ========================================================= --&gt;
+
+  &lt;div class=&#34;min-h-0 flex-1 overflow-auto bg-gray-50 p-6&#34;&gt;
+
+    &lt;!-- Loading --&gt;
+
+    @if (loading) {
+
+      &lt;div
+        class=&#34;flex h-[300px] items-center justify-center&#34;
+      &gt;
+        &lt;div
+          class=&#34;flex items-center gap-3 text-sm text-gray-500&#34;
+        &gt;
+          &lt;span
+            class=&#34;h-4 w-4 animate-spin rounded-full border-2 border-gray-300 border-t-blue-600&#34;
+            aria-hidden=&#34;true&#34;
+          &gt;&lt;/span&gt;
+          Fetching packet details...
+        &lt;/div&gt;
+      &lt;/div&gt;
+
+    }
+
+    &lt;!-- Error --&gt;
+
+    @else if (error) {
+
+      &lt;div
+        class=&#34;rounded-lg border border-red-200 bg-red-50 p-5 text-sm text-red-600&#34;
+      &gt;
+        {{ error }}
+
+        @if (request) {
+          &lt;p class=&#34;mt-2 text-xs text-red-400&#34;&gt;
+            Filename: {{ request.filename }} ·
+            Protocol: {{ request.proto || &#39;N/A&#39; }} ·
+            Frame: {{ request.fram</pre>
+
+
+
+</body>
+
+</html>

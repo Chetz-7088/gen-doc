@@ -3,7 +3,7 @@ import traceback
 
 from database.report_collection import report_collection
 from ai.services.ai_service import document_file, generate_architecture_analysis
-from services.repo_service import read_file
+from services.repo_service import build_tree_form_fs, read_file
 from utils.git_handler import clone_repo, cleanup_repo
 from utils.doc_writer import save_documented_file
 from utils.html_generator import generate_html
@@ -21,6 +21,8 @@ async def process_report(report_id: str, repo_url: str, paths: list):
         )
 
         repo_path = await asyncio.to_thread(clone_repo, repo_url)
+
+        repo_tree = await asyncio.to_thread(build_tree_form_fs, repo_path)
 
         files_data = []
 
@@ -64,6 +66,7 @@ async def process_report(report_id: str, repo_url: str, paths: list):
             {"_id": ObjectId(report_id)},
             {"$set": {
                 "status": "completed",
+                "repo_tree": repo_tree,
                 "files": files_data,
                 "progress": {
                     "total": total,
@@ -96,7 +99,7 @@ def _document_and_attach(report_id: str, path: str, content: str):
     Returns the file_summaries entry (or None when skipped).
     """
     try:
-        result = document_file(path, content)
+        result = document_file(path, content, report_id=report_id)
 
         if result is None:
             return None
@@ -153,9 +156,13 @@ async def run_analysis(report_id: str):
         if not files_data:
             raise Exception("No documented files to analyze.")
 
-        final_analysis = await asyncio.to_thread(
+        repo_tree = report.get("repo_tree")
+
+        result = await asyncio.to_thread(
             generate_architecture_analysis,
             files_data,
+            repo_tree,
+            report_id=report_id,
         )
 
         await report_collection.update_one(
@@ -163,7 +170,8 @@ async def run_analysis(report_id: str):
             {"$set": {
                 "status": "completed",
                 "analysis_status": "completed",
-                "final_analysis": final_analysis,
+                "final_analysis": result["final_analysis"],
+                "chunk_analysis": result.get("chunk_analysis", []),
                 "analysis_completed_at": datetime.utcnow(),
                 "completed_at": datetime.utcnow(),
             }},

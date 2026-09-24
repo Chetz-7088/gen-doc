@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+
+<html>
+
+<head>
+
+<meta charset="utf-8">
+
+<title>src_app_home_five-g-network_flow-diagram_flow-diagram.service</title>
+
+<style>
+
+body{
+    font-family:Arial;
+    max-width:1100px;
+    margin:auto;
+    padding:40px;
+    background:#fafafa;
+}
+
+pre{
+
+    background:#efefef;
+
+    padding:10px;
+
+}
+
+.function{
+
+    border-left:4px solid #4285f4;
+
+    background:white;
+
+    padding:20px;
+
+    margin-bottom:20px;
+
+}
+
+.class{
+
+    border-left:4px solid #34a853;
+
+    background:white;
+
+    padding:20px;
+
+    margin-bottom:20px;
+
+}
+
+</style>
+
+</head>
+
+<body>
+
+<h1>src_app_home_five-g-network_flow-diagram_flow-diagram.service</h1>
+
+<p>@fileoverview
+Service responsible for communicating with the Five‑G Network backend to retrieve
+detailed packet information required by the flow‑diagram component.
+The service builds a `FormData` payload from a {@link PacketDetailRequest} and
+performs an authenticated HTTP POST request to the `/get_packet_detail` endpoint.
+@module src/app/home/five-g-network/flow-diagram/flow-diagram.service</p>
+
+<h2>Functions</h2>
+
+
+
+<h2>Classes</h2>
+
+
+
+
+
+<h2>Source Code</h2>
+
+<pre>/**
+ * @fileoverview
+ * Service responsible for communicating with the Five‑G Network backend to retrieve
+ * detailed packet information required by the flow‑diagram component.
+ *
+ * The service builds a `FormData` payload from a {@link PacketDetailRequest} and
+ * performs an authenticated HTTP POST request to the `/get_packet_detail` endpoint.
+ *
+ * @module src/app/home/five-g-network/flow-diagram/flow-diagram.service
+ */
+
+import { Injectable } from &#39;@angular/core&#39;;
+import { HttpClient, HttpHeaders } from &#39;@angular/common/http&#39;;
+import { Observable, tap } from &#39;rxjs&#39;;
+import { environment } from &#39;../../../../environments/environment&#39;;
+import { AuthService } from &#39;../../../services/auth.service&#39;;
+
+/**
+ * Shape of the request payload required by the backend to fetch packet details.
+ *
+ * @export
+ * @interface PacketDetailRequest
+ * @property {string} filename - Name of the pcap file stored on the server.
+ * @property {string} proto - Protocol identifier (e.g., &#34;tcp&#34;, &#34;udp&#34;).
+ * @property {string} frame_number - Frame number within the pcap file to query.
+ */
+export interface PacketDetailRequest {
+  filename: string;
+  proto: string;
+  frame_number: string;
+}
+
+/**
+ * Service that provides methods for retrieving packet details from the Five‑G Network API.
+ *
+ * @export
+ * @class FlowDiagramService
+ * @example
+ * 
+ * const request: PacketDetailRequest = {
+ *   filename: &#39;capture.pcap&#39;,
+ *   proto: &#39;tcp&#39;,
+ *   frame_number: &#39;42&#39;
+ * };
+ *
+ * flowDiagramService.fetchPacketDetail(request).subscribe(data =&gt; {
+ *   console.log(&#39;Packet detail:&#39;, data);
+ * });
+ * 
+ */
+@Injectable({
+  providedIn: &#39;root&#39;,
+})
+export class FlowDiagramService {
+  /** Base URL for the Five‑G Network API, taken from the environment configuration. */
+  private readonly baseUrl = environment.fiveGNetworkUrl;
+
+  /**
+   * Creates an instance of FlowDiagramService.
+   *
+   * @param {HttpClient} http - Angular HTTP client used for making API calls.
+   * @param {AuthService} authService - Service providing the current access token.
+   */
+  constructor(
+    private http: HttpClient,
+    private authService: AuthService
+  ) {}
+
+  /**
+   * Generates HTTP headers containing the Bearer token required for authentication.
+   *
+   * @private
+   * @returns {HttpHeaders} Headers with the `Authorization` field set.
+   * @throws {Error} If the access token cannot be retrieved from {@link AuthService}.
+   */
+  private getHeaders(): HttpHeaders {
+    const token = this.authService.getAccessToken();
+    if (!token) {
+      throw new Error(&#39;Access token is missing; cannot set Authorization header.&#39;);
+    }
+    return new HttpHeaders({
+      Authorization: `Bearer ${token}`,
+    });
+  }
+
+  /**
+   * Sends a request to the backend to obtain detailed information about a specific packet.
+   *
+   * The method builds a `FormData` object from the supplied {@link PacketDetailRequest},
+   * attaches authentication headers, and performs a POST request to the
+   * `${baseUrl}/get_packet_detail` endpoint. The response is logged to the console
+   * for debugging purposes and then emitted as an observable.
+   *
+   * @param {PacketDetailRequest} request - Object containing filename, protocol, and frame number.
+   * @returns {Observable&lt;any&gt;} Observable emitting the server response.
+   *
+   * @example
+   * 
+   * const req: PacketDetailRequest = {
+   *   filename: &#39;trace.pcap&#39;,
+   *   proto: &#39;udp&#39;,
+   *   frame_number: &#39;10&#39;
+   * };
+   *
+   * flowDiagramService.fetchPacketDetail(req).subscribe(response =&gt; {
+   *   // handle packet detail data
+   * });
+   * 
+   *
+   * @throws {Error} Propagates any HTTP errors encountered during the request.
+   */
+  fetchPacketDetail(request: PacketDetailRequest): Observable&lt;any&gt; {
+    const formData = new FormData();
+    formData.append(&#39;filename&#39;, request.filename);
+    formData.append(&#39;proto&#39;, request.proto);
+    formData.append(&#39;frame_number&#39;, request.frame_number);
+
+    return this.http
+      .post&lt;any&gt;(
+        `${this.baseUrl}/get_packet_detail`,
+        formData,
+        { headers: this.getHeaders() }
+      )
+      .pipe(
+        tap((res) =&gt;
+          console.log(&#39;get_packet_detail response:&#39;, res)
+        )
+      );
+  }
+}</pre>
+
+
+
+</body>
+
+</html>

@@ -27,6 +27,10 @@ export function escapeHtml(value: string): string {
     .replace(/'/g, "&#39;");
 }
 
+export function fileName(path: string): string {
+  return path.split("/").pop() || path;
+}
+
 export function shortId(id: string): string {
   return id.slice(-6).toUpperCase();
 }

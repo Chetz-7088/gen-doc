@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+
+<html>
+
+<head>
+
+<meta charset="utf-8">
+
+<title>server_routes_role</title>
+
+<style>
+
+body{
+    font-family:Arial;
+    max-width:1100px;
+    margin:auto;
+    padding:40px;
+    background:#fafafa;
+}
+
+pre{
+
+    background:#efefef;
+
+    padding:10px;
+
+}
+
+.function{
+
+    border-left:4px solid #4285f4;
+
+    background:white;
+
+    padding:20px;
+
+    margin-bottom:20px;
+
+}
+
+.class{
+
+    border-left:4px solid #34a853;
+
+    background:white;
+
+    padding:20px;
+
+    margin-bottom:20px;
+
+}
+
+</style>
+
+</head>
+
+<body>
+
+<h1>server_routes_role</h1>
+
+<p>FastAPI router for role management endpoints.
+
+This module defines the API routes related to role operations such as creating,
+retrieving, updating, and deleting roles. All routes are protected by the
+``is_admin`` dependency, ensuring that only administrators can access them.</p>
+
+<h2>Functions</h2>
+
+
+
+<div class="function">
+
+<h3>
+    
+    async 
+    
+    create_role
+</h3>
+
+<p>Create a new role.
+
+Args:
+    role: The role data to be created, validated against the ``Role`` model.
+    current_user: The authenticated admin user injected by the ``is_admin``
+        dependency. The value is not used directly but ensures the caller
+        has admin privileges.
+
+Returns:
+    A ``Res`` instance containing a message and the created role data.
+
+Raises:
+    Any exception raised by the underlying controller will propagate to
+    FastAPI's exception handlers.</p>
+
+<b>Arguments</b>
+
+<ul>
+
+
+
+<li>role</li>
+
+
+
+<li>current_user</li>
+
+
+
+</ul>
+
+</div>
+
+
+
+<div class="function">
+
+<h3>
+    
+    async 
+    
+    get_roles
+</h3>
+
+<p>Retrieve a list of all roles.
+
+Args:
+    current_user: The authenticated admin user injected by the ``is_admin``
+        dependency.
+
+Returns:
+    A ``Res`` instance containing a message and a list of role objects.
+
+Raises:
+    Any exception raised by the underlying controller will propagate to
+    FastAPI's exception handlers.</p>
+
+<b>Arguments</b>
+
+<ul>
+
+
+
+<li>current_user</li>
+
+
+
+</ul>
+
+</div>
+
+
+
+<div class="function">
+
+<h3>
+    
+    async 
+    
+    update_role
+</h3>
+
+<p>Update an existing role.
+
+Args:
+    role_id: The unique identifier of the role to update.
+    role: The role fields to update, validated against the ``UpdateRole``
+        model.
+    current_user: The authenticated admin user injected by the ``is_admin``
+        dependency.
+
+Returns:
+    A ``Res`` instance containing a message and the updated role data.
+
+Raises:
+    Any exception raised by the underlying controller will propagate to
+    FastAPI's exception handlers.</p>
+
+<b>Arguments</b>
+
+<ul>
+
+
+
+<li>role_id</li>
+
+
+
+<li>role</li>
+
+
+
+<li>current_user</li>
+
+
+
+</ul>
+
+</div>
+
+
+
+<div class="function">
+
+<h3>
+    
+    async 
+    
+    delete_role
+</h3>
+
+<p>Delete a role by its identifier.
+
+Args:
+    role_id: The unique identifier of the role to delete.
+    current_user: The authenticated admin user injected by the ``is_admin``
+        dependency.
+
+Returns:
+    A ``Res`` instance containing a message and any relevant data about the
+    deletion operation.
+
+Raises:
+    Any exception raised by the underlying controller will propagate to
+    FastAPI's exception handlers.</p>
+
+<b>Arguments</b>
+
+<ul>
+
+
+
+<li>role_id</li>
+
+
+
+<li>current_user</li>
+
+
+
+</ul>
+
+</div>
+
+
+
+<h2>Classes</h2>
+
+
+
+
+
+</body>
+
+</html>

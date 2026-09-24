@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+
+<html>
+
+<head>
+
+<meta charset="utf-8">
+
+<title>src_server</title>
+
+<style>
+
+body{
+    font-family:Arial;
+    max-width:1100px;
+    margin:auto;
+    padding:40px;
+    background:#fafafa;
+}
+
+pre{
+
+    background:#efefef;
+
+    padding:10px;
+
+}
+
+.function{
+
+    border-left:4px solid #4285f4;
+
+    background:white;
+
+    padding:20px;
+
+    margin-bottom:20px;
+
+}
+
+.class{
+
+    border-left:4px solid #34a853;
+
+    background:white;
+
+    padding:20px;
+
+    margin-bottom:20px;
+
+}
+
+</style>
+
+</head>
+
+<body>
+
+<h1>src_server</h1>
+
+<p>Server module providing SSH interactions and database operations.
+
+This module defines data models and a `Server` class that can add server
+records to a database, retrieve stored servers, and execute remote commands
+over SSH to obtain memory, storage, and open ports information.</p>
+
+<h2>Functions</h2>
+
+
+
+<h2>Classes</h2>
+
+
+
+<div class="class">
+
+<h3>ServerPayload</h3>
+
+<p>Payload model representing SSH connection credentials.
+
+Attributes:
+    ip: IP address of the target server.
+    user: Username for SSH authentication.
+    password: Password for SSH authentication.</p>
+
+
+
+</div>
+
+
+
+<div class="class">
+
+<h3>Server</h3>
+
+<p>Encapsulates SSH client handling and server‑related database actions.</p>
+
+
+
+<h4>__init__</h4>
+
+<p>Initialize the Server instance and configure the SSH client.
+
+The SSH client is set to automatically add unknown host keys.</p>
+
+
+
+<h4>add_server</h4>
+
+<p>Add a new server record to the database.
+
+Args:
+    payload: A `ServerPayload` instance containing server credentials.
+
+Returns:
+    The string representation of the newly created server ID, or
+    ``None`` if the server already exists or creation fails.
+
+Raises:
+    Exception: Propagates any unexpected exception raised during the
+        database operations.</p>
+
+
+
+<h4>get_servers</h4>
+
+<p>Retrieve all stored server records from the database.
+
+Returns:
+    The result of ``db.get_servers`` which is expected to be a list or
+    collection of server entries.
+
+Raises:
+    Exception: Propagates any unexpected exception raised during the
+        database query.</p>
+
+
+
+<h4>get_memory</h4>
+
+<p>Execute ``free -h`` on the remote server to obtain memory usage.
+
+Args:
+    payload: SSH connection details encapsulated in a `ServerPayload`.
+
+Returns:
+    The command output as a string, or ``None`` if an error occurs.
+
+Raises:
+    Exception: Propagates any unexpected exception raised during SSH
+        connection or command execution.</p>
+
+
+
+<h4>get_storage</h4>
+
+<p>Execute ``df -h`` on the remote server to obtain storage information.
+
+Args:
+    payload: SSH connection details encapsulated in a `ServerPayload`.
+
+Returns:
+    The command output as a string, or ``None`` if an error occurs.
+
+Raises:
+    Exception: Propagates any unexpected exception raised during SSH
+        connection or command execution.</p>
+
+
+
+<h4>get_ports</h4>
+
+<p>Execute ``ss -tulnp`` on the remote server to list listening ports.
+
+Args:
+    payload: SSH connection details encapsulated in a `ServerPayload`.
+
+Returns:
+    The command output as a string, or ``None`` if an error occurs.
+
+Raises:
+    Exception: Propagates any unexpected exception raised during SSH
+        connection or command execution.</p>
+
+
+
+</div>
+
+
+
+
+
+</body>
+
+</html>

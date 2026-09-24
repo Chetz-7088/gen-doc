@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+
+<html>
+
+<head>
+
+<meta charset="utf-8">
+
+<title>controllers_health</title>
+
+<style>
+
+body{
+    font-family:Arial;
+    max-width:1100px;
+    margin:auto;
+    padding:40px;
+    background:#fafafa;
+}
+
+pre{
+
+    background:#efefef;
+
+    padding:10px;
+
+}
+
+.function{
+
+    border-left:4px solid #4285f4;
+
+    background:white;
+
+    padding:20px;
+
+    margin-bottom:20px;
+
+}
+
+.class{
+
+    border-left:4px solid #34a853;
+
+    background:white;
+
+    padding:20px;
+
+    margin-bottom:20px;
+
+}
+
+</style>
+
+</head>
+
+<body>
+
+<h1>controllers_health</h1>
+
+<p>Health controller module.
+
+Provides an endpoint to check the liveness of the Mini Tools server.</p>
+
+<h2>Functions</h2>
+
+
+
+<div class="function">
+
+<h3>
+    
+    async 
+    
+    c_health
+</h3>
+
+<p>Check server health status.
+
+Returns a tuple containing a descriptive message and a data dictionary
+indicating that the server is alive.
+
+Returns:
+    tuple: A pair where the first element is a string message and the second
+    element is a dictionary with a ``results`` key containing the health
+    status.
+
+Raises:
+    HTTPException: If an unexpected error occurs and the application is not
+    running in debug mode, an HTTP 500 error is raised with the exception
+    detail.
+    Exception: Re‑raised directly when ``settings.DEBUG`` is True to aid
+    debugging.</p>
+
+<b>Arguments</b>
+
+<ul>
+
+
+
+</ul>
+
+</div>
+
+
+
+<h2>Classes</h2>
+
+
+
+
+
+</body>
+
+</html>

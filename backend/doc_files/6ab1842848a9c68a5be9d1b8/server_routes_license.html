@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+
+<html>
+
+<head>
+
+<meta charset="utf-8">
+
+<title>server_routes_license</title>
+
+<style>
+
+body{
+    font-family:Arial;
+    max-width:1100px;
+    margin:auto;
+    padding:40px;
+    background:#fafafa;
+}
+
+pre{
+
+    background:#efefef;
+
+    padding:10px;
+
+}
+
+.function{
+
+    border-left:4px solid #4285f4;
+
+    background:white;
+
+    padding:20px;
+
+    margin-bottom:20px;
+
+}
+
+.class{
+
+    border-left:4px solid #34a853;
+
+    background:white;
+
+    padding:20px;
+
+    margin-bottom:20px;
+
+}
+
+</style>
+
+</head>
+
+<body>
+
+<h1>server_routes_license</h1>
+
+<p>License route definitions for the FastAPI application.
+
+This module defines the API endpoints related to license management,
+including uploading a new license file and validating the existing
+license. The routes are registered on an ``APIRouter`` instance that can
+be included in the main FastAPI app.
+
+Endpoints:
+- POST /upload: Upload a license file.
+- GET /validate: Validate the current license.</p>
+
+<h2>Functions</h2>
+
+
+
+<div class="function">
+
+<h3>
+    
+    async 
+    
+    upload_license
+</h3>
+
+<p>Upload a license file.
+
+This endpoint receives a license file uploaded by an authenticated
+user and forwards it to the controller layer for processing.
+
+Args:
+    file: The uploaded license file provided by the client.
+    current_user: The authenticated user information injected by the
+        ``is_authenticated`` dependency.
+
+Returns:
+    The result returned by ``_upload_license`` which typically includes
+    a success message or details about any processing errors.
+
+Raises:
+    Any exception raised by ``_upload_license`` will propagate to the
+    FastAPI exception handlers.</p>
+
+<b>Arguments</b>
+
+<ul>
+
+
+
+<li>file</li>
+
+
+
+<li>current_user</li>
+
+
+
+</ul>
+
+</div>
+
+
+
+<div class="function">
+
+<h3>
+    
+    async 
+    
+    validate_license
+</h3>
+
+<p>Validate the current license.
+
+This endpoint triggers validation of the stored license and returns
+the validation outcome.
+
+Returns:
+    The result from ``_validate_license``, usually a dict indicating
+    whether the license is valid and any related metadata.
+
+Raises:
+    Any exception raised by ``_validate_license`` will propagate to the
+    FastAPI exception handlers.</p>
+
+<b>Arguments</b>
+
+<ul>
+
+
+
+</ul>
+
+</div>
+
+
+
+<h2>Classes</h2>
+
+
+
+
+
+</body>
+
+</html>

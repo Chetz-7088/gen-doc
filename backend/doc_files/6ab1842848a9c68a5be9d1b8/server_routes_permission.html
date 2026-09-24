@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+
+<html>
+
+<head>
+
+<meta charset="utf-8">
+
+<title>server_routes_permission</title>
+
+<style>
+
+body{
+    font-family:Arial;
+    max-width:1100px;
+    margin:auto;
+    padding:40px;
+    background:#fafafa;
+}
+
+pre{
+
+    background:#efefef;
+
+    padding:10px;
+
+}
+
+.function{
+
+    border-left:4px solid #4285f4;
+
+    background:white;
+
+    padding:20px;
+
+    margin-bottom:20px;
+
+}
+
+.class{
+
+    border-left:4px solid #34a853;
+
+    background:white;
+
+    padding:20px;
+
+    margin-bottom:20px;
+
+}
+
+</style>
+
+</head>
+
+<body>
+
+<h1>server_routes_permission</h1>
+
+<p>Permission route definitions for the FastAPI application.
+
+This module defines the API endpoints related to permission management.
+It uses the FastAPI router to expose a GET endpoint that retrieves
+permissions data via the corresponding controller function. Access to
+the endpoint is restricted to admin users through the ``is_admin``
+dependency.</p>
+
+<h2>Functions</h2>
+
+
+
+<div class="function">
+
+<h3>
+    
+    async 
+    
+    get_permissions
+</h3>
+
+<p>Retrieve the list of permissions.
+
+This endpoint fetches permission data using the ``_get_permissions``
+controller function. It is protected by the ``is_admin`` dependency,
+ensuring that only users with administrative privileges can access it.
+
+Args:
+    current_user (dict, optional): The authenticated admin user
+        injected by the ``is_admin`` dependency. Defaults to ``Depends(is_admin)``.
+
+Returns:
+    Res: A response model containing a message string and the
+        permissions data payload.
+
+Raises:
+    HTTPException: Propagated from the controller if an error occurs
+        while fetching permissions.</p>
+
+<b>Arguments</b>
+
+<ul>
+
+
+
+<li>current_user</li>
+
+
+
+</ul>
+
+</div>
+
+
+
+<h2>Classes</h2>
+
+
+
+
+
+</body>
+
+</html>

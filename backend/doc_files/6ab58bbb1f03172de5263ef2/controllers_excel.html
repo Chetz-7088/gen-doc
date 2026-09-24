@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+
+<html>
+
+<head>
+
+<meta charset="utf-8">
+
+<title>controllers_excel</title>
+
+<style>
+
+body{
+    font-family:Arial;
+    max-width:1100px;
+    margin:auto;
+    padding:40px;
+    background:#fafafa;
+}
+
+pre{
+
+    background:#efefef;
+
+    padding:10px;
+
+}
+
+.function{
+
+    border-left:4px solid #4285f4;
+
+    background:white;
+
+    padding:20px;
+
+    margin-bottom:20px;
+
+}
+
+.class{
+
+    border-left:4px solid #34a853;
+
+    background:white;
+
+    padding:20px;
+
+    margin-bottom:20px;
+
+}
+
+</style>
+
+</head>
+
+<body>
+
+<h1>controllers_excel</h1>
+
+<p>controllers.excel
+~~~~~~~~~~~~~~~~~~~
+
+Controller module for handling Excel file uploads and parsing within the FastAPI
+application. It provides asynchronous functions that interact with the
+`src.excel.Excel` service class and translate low‑level exceptions into HTTP
+responses based on the application debug settings.</p>
+
+<h2>Functions</h2>
+
+
+
+<div class="function">
+
+<h3>
+    
+    async 
+    
+    c_upload
+</h3>
+
+<p>Upload an Excel file.
+
+This coroutine validates the uploaded file, reads its content, and forwards
+the payload to the :class:`src.excel.Excel` service for processing.
+
+Args:
+    payload: An uploaded file object (e.g., ``UploadFile``) that provides
+        ``filename`` and an async ``read`` method.
+
+Returns:
+    tuple: A pair ``(message, data)`` where ``message`` is a success string
+    and ``data`` is a dictionary containing the service result under the
+    ``"results"`` key.
+
+Raises:
+    Exception: If the file does not have a ``.xlsx`` extension or is empty.
+    HTTPException: For any other error when ``settings.DEBUG`` is False,
+        returning a 500 Internal Server Error with the original exception
+        message as detail.</p>
+
+<b>Arguments</b>
+
+<ul>
+
+
+
+<li>payload</li>
+
+
+
+</ul>
+
+</div>
+
+
+
+<div class="function">
+
+<h3>
+    
+    async 
+    
+    c_parse
+</h3>
+
+<p>Parse an Excel file's content.
+
+This coroutine reads the uploaded file's bytes and passes them to the
+:class:`src.excel.Excel` service for parsing.
+
+Args:
+    payload: An uploaded file object that provides an async ``read`` method.
+
+Returns:
+    tuple: A pair ``(message, data)`` where ``message`` indicates success and
+    ``data`` contains the parsed results under the ``"results"`` key.
+
+Raises:
+    Exception: If the uploaded file is empty.
+    HTTPException: For any other error when ``settings.DEBUG`` is False,
+        returning a 500 Internal Server Error with the original exception
+        message as detail.</p>
+
+<b>Arguments</b>
+
+<ul>
+
+
+
+<li>payload</li>
+
+
+
+</ul>
+
+</div>
+
+
+
+<h2>Classes</h2>
+
+
+
+
+
+</body>
+
+</html>

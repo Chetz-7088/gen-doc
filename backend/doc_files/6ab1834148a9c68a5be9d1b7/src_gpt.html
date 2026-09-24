@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+
+<html>
+
+<head>
+
+<meta charset="utf-8">
+
+<title>src_gpt</title>
+
+<style>
+
+body{
+    font-family:Arial;
+    max-width:1100px;
+    margin:auto;
+    padding:40px;
+    background:#fafafa;
+}
+
+pre{
+
+    background:#efefef;
+
+    padding:10px;
+
+}
+
+.function{
+
+    border-left:4px solid #4285f4;
+
+    background:white;
+
+    padding:20px;
+
+    margin-bottom:20px;
+
+}
+
+.class{
+
+    border-left:4px solid #34a853;
+
+    background:white;
+
+    padding:20px;
+
+    margin-bottom:20px;
+
+}
+
+</style>
+
+</head>
+
+<body>
+
+<h1>src_gpt</h1>
+
+<p>gpt module.
+
+Provides a thin wrapper around the Ollama API for text generation. The
+:class:`Gpt` class uses the ``requests`` library to POST a generation
+request and returns the parsed JSON response. Configuration values are
+read from :mod:`config.settings` and logging is performed via the
+project's logger utility.</p>
+
+<h2>Functions</h2>
+
+
+
+<h2>Classes</h2>
+
+
+
+<div class="class">
+
+<h3>GeneratePayload</h3>
+
+<p>Payload model for a generation request.
+
+Attributes:
+    prompt: The text prompt to be sent to the model.
+    model: Optional model identifier. Defaults to the value defined in
+        :data:`settings.MODEL`.</p>
+
+
+
+</div>
+
+
+
+<div class="class">
+
+<h3>Gpt</h3>
+
+<p>Client for interacting with the Ollama generation endpoint.</p>
+
+
+
+<h4>__init__</h4>
+
+<p>Create a new :class:`Gpt` instance.
+
+The constructor reads the API base URL from the settings and stores
+a reference to the :mod:`requests` module for later use.
+
+Raises:
+    None.</p>
+
+
+
+<h4>generate</h4>
+
+<p>Generate text using the configured Ollama model.
+
+Sends a POST request to ``{url}/generate`` with the supplied
+payload. The response is expected to be JSON and is returned as a
+dictionary.
+
+Args:
+    payload: An instance of :class:`GeneratePayload` containing the
+        prompt and optional model name.
+
+Returns:
+    A dictionary representing the JSON response from the Ollama API.
+
+Raises:
+    Exception: If the HTTP response status code indicates an error
+        (status >= 400) or if any request/JSON parsing error occurs.</p>
+
+
+
+</div>
+
+
+
+
+
+</body>
+
+</html>

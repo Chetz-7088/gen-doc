@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+
+<html>
+
+<head>
+
+<meta charset="utf-8">
+
+<title>server_routes_file</title>
+
+<style>
+
+body{
+    font-family:Arial;
+    max-width:1100px;
+    margin:auto;
+    padding:40px;
+    background:#fafafa;
+}
+
+pre{
+
+    background:#efefef;
+
+    padding:10px;
+
+}
+
+.function{
+
+    border-left:4px solid #4285f4;
+
+    background:white;
+
+    padding:20px;
+
+    margin-bottom:20px;
+
+}
+
+.class{
+
+    border-left:4px solid #34a853;
+
+    background:white;
+
+    padding:20px;
+
+    margin-bottom:20px;
+
+}
+
+</style>
+
+</head>
+
+<body>
+
+<h1>server_routes_file</h1>
+
+<p>FastAPI router for file-related operations.
+
+This module defines the API endpoints for uploading, retrieving, updating,
+and deleting files. Each endpoint delegates the core logic to the
+corresponding controller functions while handling authentication via the
+`is_authenticated` dependency.</p>
+
+<h2>Functions</h2>
+
+
+
+<div class="function">
+
+<h3>
+    
+    async 
+    
+    upload_files
+</h3>
+
+<p>Upload one or more files.
+
+Args:
+    files: List of files to be uploaded.
+    is_server: Optional list indicating for each file whether it should be
+        stored on the server. If omitted, defaults to ``False`` for all
+        files.
+    current_user: Authenticated user information injected by the
+        ``is_authenticated`` dependency.
+
+Returns:
+    The result of the ``_upload_files`` controller, typically a JSON
+    response containing metadata about the uploaded files.
+
+Raises:
+    HTTPException: Propagated from the controller if the upload fails.</p>
+
+<b>Arguments</b>
+
+<ul>
+
+
+
+<li>files</li>
+
+
+
+<li>is_server</li>
+
+
+
+<li>current_user</li>
+
+
+
+</ul>
+
+</div>
+
+
+
+<div class="function">
+
+<h3>
+    
+    async 
+    
+    get_files
+</h3>
+
+<p>Retrieve files accessible to the authenticated user.
+
+Args:
+    current_user: Authenticated user information injected by the
+        ``is_authenticated`` dependency.
+
+Returns:
+    The result of the ``_get_files`` controller, typically a list of file
+    metadata.
+
+Raises:
+    HTTPException: Propagated from the controller if retrieval fails.</p>
+
+<b>Arguments</b>
+
+<ul>
+
+
+
+<li>current_user</li>
+
+
+
+</ul>
+
+</div>
+
+
+
+<div class="function">
+
+<h3>
+    
+    async 
+    
+    update_files
+</h3>
+
+<p>Update metadata or attributes of existing files.
+
+Args:
+    file_update_request: A ``FileIds`` model containing identifiers and
+        the new data for the files to be updated.
+    current_user: Authenticated user information injected by the
+        ``is_authenticated`` dependency.
+
+Returns:
+    The result of the ``_update_files`` controller, typically a success
+    message or the updated file data.
+
+Raises:
+    HTTPException: Propagated from the controller if the update fails.</p>
+
+<b>Arguments</b>
+
+<ul>
+
+
+
+<li>file_update_request</li>
+
+
+
+<li>current_user</li>
+
+
+
+</ul>
+
+</div>
+
+
+
+<div class="function">
+
+<h3>
+    
+    async 
+    
+    delete_files
+</h3>
+
+<p>Delete one or more files.
+
+Args:
+    file_delete_request: A ``FileIds`` model specifying which files to
+        delete.
+    current_user: Authenticated user information injected by the
+        ``is_authenticated`` dependency.
+
+Returns:
+    The result of the ``_delete_files`` controller, typically a confirmation
+    message.
+
+Raises:
+    HTTPException: Propagated from the controller if deletion fails.</p>
+
+<b>Arguments</b>
+
+<ul>
+
+
+
+<li>file_delete_request</li>
+
+
+
+<li>current_user</li>
+
+
+
+</ul>
+
+</div>
+
+
+
+<h2>Classes</h2>
+
+
+
+
+
+</body>
+
+</html>

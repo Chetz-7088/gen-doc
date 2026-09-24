@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+
+<html>
+
+<head>
+
+<meta charset="utf-8">
+
+<title>src_excel</title>
+
+<style>
+
+body{
+    font-family:Arial;
+    max-width:1100px;
+    margin:auto;
+    padding:40px;
+    background:#fafafa;
+}
+
+pre{
+
+    background:#efefef;
+
+    padding:10px;
+
+}
+
+.function{
+
+    border-left:4px solid #4285f4;
+
+    background:white;
+
+    padding:20px;
+
+    margin-bottom:20px;
+
+}
+
+.class{
+
+    border-left:4px solid #34a853;
+
+    background:white;
+
+    padding:20px;
+
+    margin-bottom:20px;
+
+}
+
+</style>
+
+</head>
+
+<body>
+
+<h1>src_excel</h1>
+
+<p>Excel utility module.
+
+Provides the :class:`Excel` class for handling Excel file uploads and parsing.
+The class uses configuration settings and a logger defined elsewhere in the
+project.</p>
+
+<h2>Functions</h2>
+
+
+
+<h2>Classes</h2>
+
+
+
+<div class="class">
+
+<h3>Excel</h3>
+
+<p>Utility class for uploading and parsing Excel files.</p>
+
+
+
+<h4>__init__</h4>
+
+<p>Initialize the ``Excel`` helper.
+
+Logs the creation of the class instance.</p>
+
+
+
+<h4>upload</h4>
+
+<p>Save an uploaded Excel file to the configured upload directory.
+
+The ``payload`` object is expected to have ``filename`` (str) and ``file``
+(binary file‑like) attributes, as provided by typical web frameworks.
+
+Args:
+    payload: An object containing the uploaded file data.
+
+Returns:
+    The public URL where the uploaded file can be accessed.
+
+Raises:
+    Exception: Propagates any exception raised during file handling.</p>
+
+
+
+<h4>parse</h4>
+
+<p>Parse an Excel file from a bytes payload into a dictionary of records.
+
+Each sheet in the workbook becomes a key in the returned dictionary,
+with the value being a list of row dictionaries (records).
+
+Args:
+    payload: The raw bytes of an Excel file.
+
+Returns:
+    A mapping from sheet names to a list of row dictionaries.
+
+Raises:
+    Exception: Propagates any exception raised during parsing.</p>
+
+
+
+</div>
+
+
+
+
+
+</body>
+
+</html>

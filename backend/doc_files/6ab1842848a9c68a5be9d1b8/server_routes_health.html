@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+
+<html>
+
+<head>
+
+<meta charset="utf-8">
+
+<title>server_routes_health</title>
+
+<style>
+
+body{
+    font-family:Arial;
+    max-width:1100px;
+    margin:auto;
+    padding:40px;
+    background:#fafafa;
+}
+
+pre{
+
+    background:#efefef;
+
+    padding:10px;
+
+}
+
+.function{
+
+    border-left:4px solid #4285f4;
+
+    background:white;
+
+    padding:20px;
+
+    margin-bottom:20px;
+
+}
+
+.class{
+
+    border-left:4px solid #34a853;
+
+    background:white;
+
+    padding:20px;
+
+    margin-bottom:20px;
+
+}
+
+</style>
+
+</head>
+
+<body>
+
+<h1>server_routes_health</h1>
+
+<p>Health check route definitions for the FastAPI application.
+
+This module defines a single GET endpoint at the root path (``/``) that
+provides a basic health‑check response. The endpoint delegates the actual
+health‑check logic to :func:`server.controllers.health._health` and wraps
+the result in the :class:`server.models.response.Res` response model.</p>
+
+<h2>Functions</h2>
+
+
+
+<div class="function">
+
+<h3>
+    
+    health
+</h3>
+
+<p>Health check endpoint.
+
+Calls the internal ``_health`` controller to retrieve a status message
+and optional data payload, then returns a ``Res`` model instance.
+
+Returns:
+    Res: Response model containing the health‑check message and data.</p>
+
+<b>Arguments</b>
+
+<ul>
+
+
+
+</ul>
+
+</div>
+
+
+
+<h2>Classes</h2>
+
+
+
+
+
+</body>
+
+</html>

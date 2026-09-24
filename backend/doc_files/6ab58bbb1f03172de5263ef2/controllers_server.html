@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+
+<html>
+
+<head>
+
+<meta charset="utf-8">
+
+<title>controllers_server</title>
+
+<style>
+
+body{
+    font-family:Arial;
+    max-width:1100px;
+    margin:auto;
+    padding:40px;
+    background:#fafafa;
+}
+
+pre{
+
+    background:#efefef;
+
+    padding:10px;
+
+}
+
+.function{
+
+    border-left:4px solid #4285f4;
+
+    background:white;
+
+    padding:20px;
+
+    margin-bottom:20px;
+
+}
+
+.class{
+
+    border-left:4px solid #34a853;
+
+    background:white;
+
+    padding:20px;
+
+    margin-bottom:20px;
+
+}
+
+</style>
+
+</head>
+
+<body>
+
+<h1>controllers_server</h1>
+
+<p>controllers.server
+~~~~~~~~~~~~~~~~~~~
+
+Controller layer for server-related operations. Provides asynchronous functions that
+interact with the :class:`src.server.Server` service class and translate any
+exceptions into appropriate FastAPI HTTP errors. Each function returns a tuple
+containing a human‑readable message and a dictionary with the operation result.
+
+The module respects the ``DEBUG`` flag from :mod:`config.settings`; when debugging
+is enabled the original exception is re‑raised to aid troubleshooting, otherwise
+a generic ``HTTPException`` with a 500 status code is raised.</p>
+
+<h2>Functions</h2>
+
+
+
+<div class="function">
+
+<h3>
+    
+    async 
+    
+    c_get_servers
+</h3>
+
+<p>Retrieve a list of servers.
+
+Returns:
+    tuple: A pair ``(message, data)`` where ``message`` is a success string
+    and ``data`` is a dictionary with a ``"results"`` key containing the
+    server list.
+
+Raises:
+    HTTPException: If an unexpected error occurs and ``settings.DEBUG`` is
+    ``False``. The original exception is re‑raised when debugging is enabled.</p>
+
+<b>Arguments</b>
+
+<ul>
+
+
+
+</ul>
+
+</div>
+
+
+
+<div class="function">
+
+<h3>
+    
+    async 
+    
+    c_add_server
+</h3>
+
+<p>Create a new server.
+
+Args:
+    payload (dict): The data required to create the server.
+
+Returns:
+    tuple: ``(message, data)`` where ``message`` confirms creation and
+    ``data`` contains the created server under the ``"results"`` key.
+
+Raises:
+    HTTPException: If server creation fails or an unexpected error occurs.
+    The original exception is re‑raised when ``settings.DEBUG`` is ``True``.</p>
+
+<b>Arguments</b>
+
+<ul>
+
+
+
+<li>payload</li>
+
+
+
+</ul>
+
+</div>
+
+
+
+<div class="function">
+
+<h3>
+    
+    async 
+    
+    c_get_memory
+</h3>
+
+<p>Fetch memory information for a server.
+
+Args:
+    payload (dict): Parameters identifying the target server.
+
+Returns:
+    tuple: ``(message, data)`` with memory details under ``"results"``.
+
+Raises:
+    HTTPException: If memory retrieval fails or an unexpected error occurs.</p>
+
+<b>Arguments</b>
+
+<ul>
+
+
+
+<li>payload</li>
+
+
+
+</ul>
+
+</div>
+
+
+
+<div class="function">
+
+<h3>
+    
+    async 
+    
+    c_get_storage
+</h3>
+
+<p>Fetch storage information for a server.
+
+Args:
+    payload (dict): Parameters identifying the target server.
+
+Returns:
+    tuple: ``(message, data)`` with storage details under ``"results"``.
+
+Raises:
+    HTTPException: If storage retrieval fails or an unexpected error occurs.</p>
+
+<b>Arguments</b>
+
+<ul>
+
+
+
+<li>payload</li>
+
+
+
+</ul>
+
+</div>
+
+
+
+<div class="function">
+
+<h3>
+    
+    async 
+    
+    c_get_ports
+</h3>
+
+<p>Fetch port information for a server.
+
+Args:
+    payload (dict): Parameters identifying the target server.
+
+Returns:
+    tuple: ``(message, data)`` with port details under ``"results"``.
+
+Raises:
+    HTTPException: If port retrieval fails or an unexpected error occurs.</p>
+
+<b>Arguments</b>
+
+<ul>
+
+
+
+<li>payload</li>
+
+
+
+</ul>
+
+</div>
+
+
+
+<div class="function">
+
+<h3>
+    
+    async 
+    
+    c_get_system
+</h3>
+
+<p>Fetch system information for a server.
+
+Args:
+    payload (dict): Parameters identifying the target server.
+
+Returns:
+    tuple: ``(message, data)`` with system details under ``"results"``.
+
+Raises:
+    HTTPException: If system retrieval fails or an unexpected error occurs.</p>
+
+<b>Arguments</b>
+
+<ul>
+
+
+
+<li>payload</li>
+
+
+
+</ul>
+
+</div>
+
+
+
+<h2>Classes</h2>
+
+
+
+
+
+</body>
+
+</html>

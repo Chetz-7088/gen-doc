@@ -1,0 +1,10 @@
+/**
+ * Login component stylesheet.
+ *
+ * This file contains all CSS rules required for styling the login page
+ * of the application, including layout, form controls, and responsive
+ * adjustments. It is intended to be imported by the login component
+ * module and applied globally within that context.
+ *
+ * @module src/app/login/login.css
+ */

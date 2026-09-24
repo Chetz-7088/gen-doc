@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+
+<html>
+
+<head>
+
+<meta charset="utf-8">
+
+<title>src_app_home_five-g-network_flow-diagram_flow-diagram.spec</title>
+
+<style>
+
+body{
+    font-family:Arial;
+    max-width:1100px;
+    margin:auto;
+    padding:40px;
+    background:#fafafa;
+}
+
+pre{
+
+    background:#efefef;
+
+    padding:10px;
+
+}
+
+.function{
+
+    border-left:4px solid #4285f4;
+
+    background:white;
+
+    padding:20px;
+
+    margin-bottom:20px;
+
+}
+
+.class{
+
+    border-left:4px solid #34a853;
+
+    background:white;
+
+    padding:20px;
+
+    margin-bottom:20px;
+
+}
+
+</style>
+
+</head>
+
+<body>
+
+<h1>src_app_home_five-g-network_flow-diagram_flow-diagram.spec</h1>
+
+<p>@fileoverview
+Unit tests for the {@link FlowDiagram} component.
+This spec verifies that the component can be instantiated without errors.
+@module src/app/home/five-g-network/flow-diagram/flow-diagram.spec</p>
+
+<h2>Functions</h2>
+
+
+
+<h2>Classes</h2>
+
+
+
+
+
+<h2>Source Code</h2>
+
+<pre>/**
+ * @fileoverview
+ * Unit tests for the {@link FlowDiagram} component.
+ *
+ * This spec verifies that the component can be instantiated without errors.
+ *
+ * @module src/app/home/five-g-network/flow-diagram/flow-diagram.spec
+ */
+
+import { ComponentFixture, TestBed } from &#39;@angular/core/testing&#39;;
+import { FlowDiagram } from &#39;./flow-diagram&#39;;
+
+/**
+ * Test suite for the {@link FlowDiagram} component.
+ *
+ * @example
+ *   // Run with Angular CLI:
+ *   // ng test --include=src/app/home/five-g-network/flow-diagram/flow-diagram.spec.ts
+ */
+describe(&#39;FlowDiagram&#39;, () =&gt; {
+  /** Instance of the component under test. */
+  let component: FlowDiagram;
+  /** Test fixture providing access to the component&#39;s DOM and debugging utilities. */
+  let fixture: ComponentFixture&lt;FlowDiagram&gt;;
+
+  /**
+   * Asynchronous setup that configures the testing module and creates the component instance.
+   *
+   * @returns {Promise&lt;void&gt;} A promise that resolves when the test environment is ready.
+   * @throws {Error} If the testing module fails to compile.
+   */
+  beforeEach(async () =&gt; {
+    await TestBed.configureTestingModule({
+      imports: [FlowDiagram],
+    }).compileComponents();
+
+    fixture = TestBed.createComponent(FlowDiagram);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+  });
+
+  /**
+   * Basic sanity check to ensure the component instance was created successfully.
+   *
+   * @returns {void}
+   */
+  it(&#39;should create&#39;, () =&gt; {
+    expect(component).toBeTruthy();
+  });
+});</pre>
+
+
+
+</body>
+
+</html>

@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+
+<html>
+
+<head>
+
+<meta charset="utf-8">
+
+<title>server_routes_user</title>
+
+<style>
+
+body{
+    font-family:Arial;
+    max-width:1100px;
+    margin:auto;
+    padding:40px;
+    background:#fafafa;
+}
+
+pre{
+
+    background:#efefef;
+
+    padding:10px;
+
+}
+
+.function{
+
+    border-left:4px solid #4285f4;
+
+    background:white;
+
+    padding:20px;
+
+    margin-bottom:20px;
+
+}
+
+.class{
+
+    border-left:4px solid #34a853;
+
+    background:white;
+
+    padding:20px;
+
+    margin-bottom:20px;
+
+}
+
+</style>
+
+</head>
+
+<body>
+
+<h1>server_routes_user</h1>
+
+<p>User route definitions for the FastAPI application.
+
+This module defines the HTTP endpoints related to user management,
+including registration, authentication, retrieval, update, deletion,
+and token refresh functionality. Each endpoint delegates business logic
+to the corresponding controller functions.</p>
+
+<h2>Functions</h2>
+
+
+
+<div class="function">
+
+<h3>
+    
+    async 
+    
+    register
+</h3>
+
+<p>Register a new user (admin only).
+
+Args:
+    req: The user registration payload.
+    response: FastAPI response object used to set cookies.
+    current_user: The authenticated admin user injected by dependency.
+
+Returns:
+    TokenResponse: Contains the newly created access token.
+
+Raises:
+    HTTPException: Propagated from the controller if registration fails.</p>
+
+<b>Arguments</b>
+
+<ul>
+
+
+
+<li>req</li>
+
+
+
+<li>response</li>
+
+
+
+<li>current_user</li>
+
+
+
+</ul>
+
+</div>
+
+
+
+<div class="function">
+
+<h3>
+    
+    async 
+    
+    login
+</h3>
+
+<p>Authenticate a user and issue JWT tokens.
+
+Args:
+    req: The login payload containing credentials.
+    response: FastAPI response object used to set cookies.
+
+Returns:
+    TokenResponse: Contains the access token for the authenticated user.
+
+Raises:
+    HTTPException: Propagated from the controller if authentication fails.</p>
+
+<b>Arguments</b>
+
+<ul>
+
+
+
+<li>req</li>
+
+
+
+<li>response</li>
+
+
+
+</ul>
+
+</div>
+
+
+
+<div class="function">
+
+<h3>
+    
+    async 
+    
+    get_users
+</h3>
+
+<p>Retrieve a list of all users (admin only).
+
+Args:
+    current_user: The authenticated admin user injected by dependency.
+
+Returns:
+    dict: A dictionary with a single key ``users`` containing the list of users.
+
+Raises:
+    HTTPException: Propagated from the controller if retrieval fails.</p>
+
+<b>Arguments</b>
+
+<ul>
+
+
+
+<li>current_user</li>
+
+
+
+</ul>
+
+</div>
+
+
+
+<div class="function">
+
+<h3>
+    
+    async 
+    
+    get_user
+</h3>
+
+<p>Retrieve a single user's details.
+
+Args:
+    user_id: Identifier of the user to retrieve.
+    current_user: The authenticated user injected by dependency.
+
+Returns:
+    dict: A dictionary with a single key ``user`` containing the user data.
+
+Raises:
+    HTTPException: Propagated from the controller if the user is not found.</p>
+
+<b>Arguments</b>
+
+<ul>
+
+
+
+<li>user_id</li>
+
+
+
+<li>current_user</li>
+
+
+
+</ul>
+
+</div>
+
+
+
+<div class="function">
+
+<h3>
+    
+    async 
+    
+    update_user
+</h3>
+
+<p>Update a user's password and/or role (admin only).
+
+Args:
+    user_id: Identifier of the user to update.
+    hashed_password: New hashed password (optional).
+    role: New role for the user (optional).
+    current_user: The authenticated admin user injected by dependency.
+
+Returns:
+    dict: Result of the update operation as returned by the controller.
+
+Raises:
+    HTTPException: Propagated from the controller if the update fails.</p>
+
+<b>Arguments</b>
+
+<ul>
+
+
+
+<li>user_id</li>
+
+
+
+<li>hashed_password</li>
+
+
+
+<li>role</li>
+
+
+
+<li>current_user</li>
+
+
+
+</ul>
+
+</div>
+
+
+
+<div class="function">
+
+<h3>
+    
+    async 
+    
+    delete_user
+</h3>
+
+<p>Delete a user from the system (admin only).
+
+Args:
+    user_id: Identifier of the user to delete.
+    current_user: The authenticated admin user injected by dependency.
+
+Returns:
+    dict: Result of the deletion operation as returned by the controller.
+
+Raises:
+    HTTPException: Propagated from the controller if deletion fails.</p>
+
+<b>Arguments</b>
+
+<ul>
+
+
+
+<li>user_id</li>
+
+
+
+<li>current_user</li>
+
+
+
+</ul>
+
+</div>
+
+
+
+<div class="function">
+
+<h3>
+    
+    async 
+    
+    refresh
+</h3>
+
+<p>Refresh the access token using a valid refresh token.
+
+Args:
+    req: Payload containing any additional data required for refresh (currently unused).
+    request: FastAPI request object to read cookies.
+    response: FastAPI response object used to set the new refresh token cookie.
+
+Returns:
+    TokenResponse: Contains the newly issued access token.
+
+Raises:
+    HTTPException: If the refresh token cookie is missing or invalid.</p>
+
+<b>Arguments</b>
+
+<ul>
+
+
+
+<li>req</li>
+
+
+
+<li>request</li>
+
+
+
+<li>response</li>
+
+
+
+</ul>
+
+</div>
+
+
+
+<h2>Classes</h2>
+
+
+
+
+
+</body>
+
+</html>

@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+
+<html>
+
+<head>
+
+<meta charset="utf-8">
+
+<title>src_context_AuthContext</title>
+
+<style>
+
+body{
+    font-family:Arial;
+    max-width:1100px;
+    margin:auto;
+    padding:40px;
+    background:#fafafa;
+}
+
+pre{
+
+    background:#efefef;
+
+    padding:10px;
+
+}
+
+.function{
+
+    border-left:4px solid #4285f4;
+
+    background:white;
+
+    padding:20px;
+
+    margin-bottom:20px;
+
+}
+
+.class{
+
+    border-left:4px solid #34a853;
+
+    background:white;
+
+    padding:20px;
+
+    margin-bottom:20px;
+
+}
+
+</style>
+
+</head>
+
+<body>
+
+<h1>src_context_AuthContext</h1>
+
+<p>Authentication context provider and hook for the InsightIQ application.
+This module defines a React context that stores the current authenticated user,
+the list of accessible modules, product configuration, and related state.
+It also provides helper functions to log in, log out, and react to unauthorized
+events emitted by the application.
+@module src/context/AuthContext</p>
+
+<h2>Functions</h2>
+
+
+
+<h2>Classes</h2>
+
+
+
+
+
+<h2>Source Code</h2>
+
+<pre>/**
+ * Authentication context provider and hook for the InsightIQ application.
+ *
+ * This module defines a React context that stores the current authenticated user,
+ * the list of accessible modules, product configuration, and related state.
+ * It also provides helper functions to log in, log out, and react to unauthorized
+ * events emitted by the application.
+ *
+ * @module src/context/AuthContext
+ */
+
+import { createContext, useContext, useEffect, useMemo, useState } from &#34;react&#34;;
+import { api, loadProductConfig } from &#34;../api/client&#34;;
+
+/**
+ * React context that holds authentication related data.
+ *
+ * @type {React.Context&lt;null|{
+ *   user: object|null,
+ *   modules: Array&lt;object&gt;,
+ *   productConfig: {productName:string, productVersion:string},
+ *   mustChangePassword: boolean,
+ *   loading: boolean,
+ *   login: function,
+ *   logout: function,
+ *   setMustChangePassword: function
+ * }&gt;}
+ */
+const AuthContext = createContext(null);
+
+/**
+ * Merge server-provided module definitions with locally configured modules.
+ *
+ * The server returns a list of modules with a unique `key`. The local configuration
+ * may contain additional UI‑specific properties (e.g., `rank`). This function
+ * combines the two sources, keeping only modules that exist on the server,
+ * overriding server properties with any matching local configuration, and finally
+ * sorting the result by the `rank` property.
+ *
+ * @param {Array&lt;{key:string, [prop:string]:any}&gt;} serverModules - Modules returned from the API.
+ * @param {Array&lt;{key:string, [prop:string]:any}&gt;} configuredModules - Modules defined in the product config.
+ * @returns {Array&lt;object&gt;} Sorted array of merged module objects.
+ *
+ * @example
+ * const merged = mergeModules(
+ *   [{ key: &#34;dashboard&#34;, name: &#34;Dashboard&#34; }],
+ *   [{ key: &#34;dashboard&#34;, rank: 1 }]
+ * );
+ * // merged =&gt; [{ key: &#34;dashboard&#34;, name: &#34;Dashboard&#34;, rank: 1 }]
+ */
+function mergeModules(serverModules, configuredModules) {
+  // Build a map for quick lookup of server modules by their key.
+  const serverMap = new Map(
+    serverModules.map((module) =&gt; [module.key, module]),
+  );
+
+  // Keep only configured modules that also exist on the server,
+  // merge their properties, and sort by rank.
+  return configuredModules
+    .filter((item) =&gt; serverMap.has(item.key))
+    .map((item) =&gt; ({ ...serverMap.get(item.key), ...item }))
+    .sort((a, b) =&gt; a.rank - b.rank);
+}
+
+/**
+ * Provider component that supplies authentication state to its descendants.
+ *
+ * It loads the product configuration and, if a token is present, restores the
+ * current user session. It also listens for a custom `insightiq:unauthorized`
+ * event to clear the authentication state.
+ *
+ * @param {{children: React.ReactNode}} props - Component props.
+ * @returns {JSX.Element} The context provider wrapping the supplied children.
+ *
+ * @example
+ * &lt;AuthProvider&gt;
+ *   &lt;App /&gt;
+ * &lt;/AuthProvider&gt;
+ */
+export function AuthProvider({ children }) {
+  const [user, setUser] = useState(null);
+  const [modules, setModules] = useState([]);
+  const [productConfig, setProductConfig] = useState({
+    productName: &#34;InsightIQ&#34;,
+    productVersion: &#34;1.0.0&#34;,
+  });
+  const [mustChangePassword, setMustChangePassword] = useState(false);
+  const [loading, setLoading] = useState(true);
+
+  // Initial load: fetch product config and restore session if a token exists.
+  useEffect(() =&gt; {
+    const restore = async () =&gt; {
+      try {
+        const config = await loadProductConfig();
+        setProductConfig(config.app);
+
+        // If a token is stored, attempt to fetch the current user.
+        if (sessionStorage.getItem(&#34;insightiq_token&#34;)) {
+          const response = await api(&#34;/auth/me&#34;);
+          setUser(response.user);
+          setModules(mergeModules(response.modules, config.modules));
+          setMustChangePassword(response.user.must_change_password);
+        }
+      } catch {
+        // On any error (e.g., invalid token), clear the stored token.
+        sessionStorage.removeItem(&#34;insightiq_token&#34;);
+      } finally {
+        setLoading(false);
+      }
+    };
+    restore();
+  }, []);
+
+  // Listen for global unauthorized events to reset auth state.
+  useEffect(() =&gt; {
+    const handleUnauthorized = () =&gt; {
+      setUser(null);
+      setModules([]);
+      setMustChangePassword(false);
+    };
+    window.addEventListener(&#34;insightiq:unauthorized&#34;, handleUnauthorized);
+    return () =&gt;
+      window.removeEventListener(&#34;insightiq:unauthorized&#34;, handleUnauthorized);
+  }, []);
+
+  /**
+   * Authenticate a user with the given credentials.
+   *
+   * Performs a login request, stores the received access token, updates the
+   * authentication state, and merges module information with the product config.
+   *
+   * @async
+   * @param {string} username - The user&#39;s login name.
+   * @param {string} password - The user&#39;s password.
+   * @returns {Promise&lt;object&gt;} The full login response from the API.
+   *
+   * @throws {Error} Propagates any network or authentication errors.
+   *
+   * @example
+   * const response = await login(&#39;alice&#39;, &#39;secret&#39;);
+   * console.log(response.user);
+   */
+  const login = async (username, password) =&gt; {
+    const [response, config] = await Promise.all([
+      api(&#34;/auth/login&#34;, {
+        method: &#34;POST&#34;,
+        body: JSON.stringify({ username, password }),
+      }),
+      loadProductConfig(),
+    ]);
+
+    // Persist the token for subsequent API calls.
+    sessionStorage.setItem(&#34;insightiq_token&#34;, response.access_token);
+
+    // Update context state with fresh data.
+    setProductConfig(config.app);
+    setUser(response.user);
+    setModules(mergeModules(response.modules, config.modules));
+    setMustChangePassword(response.must_change_password);
+    return response;
+  };
+
+  /**
+   * Log out the current user.
+   *
+   * Clears the stored token and resets all authentication related state.
+   *
+   * @example
+   * logout();
+   */
+  const logout = () =&gt; {
+    sessionStorage.removeItem(&#34;insightiq_token&#34;);
+    setUser(null);
+    setModules([]);
+    setMustChangePassword(false);
+  };
+
+  // Memoize the context value to avoid unnecessary re‑renders.
+  const value = useMemo(
+    () =&gt; ({
+      user,
+      modules,
+      productConfig,
+      mustChangePassword,
+      loading,
+      login,
+      logout,
+      setMustChangePassword,
+    }),
+    [user, modules, productConfig, mustChangePassword, loading],
+  );
+
+  return &lt;AuthContext.Provider value={value}&gt;{children}&lt;/AuthContext.Provider&gt;;
+}
+
+/**
+ * Hook to access authentication context values.
+ *
+ * @returns {{
+ *   user: object|null,
+ *   modules: Array&lt;object&gt;,
+ *   productConfig: {productName:string, productVersion:string},
+ *   mustChangePassword: boolean,
+ *   loading: boolean,
+ *   login: function,
+ *   logout: function,
+ *   setMustChangePassword: function
+ * }} The authentication context.
+ *
+ * @example
+ * const { user, login, logout } = useAuth();
+ */
+export const useAuth = () =&gt; useContext(AuthContext);</pre>
+
+
+
+</body>
+
+</html>

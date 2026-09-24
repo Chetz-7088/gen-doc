@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+
+<html>
+
+<head>
+
+<meta charset="utf-8">
+
+<title>controllers_gpt</title>
+
+<style>
+
+body{
+    font-family:Arial;
+    max-width:1100px;
+    margin:auto;
+    padding:40px;
+    background:#fafafa;
+}
+
+pre{
+
+    background:#efefef;
+
+    padding:10px;
+
+}
+
+.function{
+
+    border-left:4px solid #4285f4;
+
+    background:white;
+
+    padding:20px;
+
+    margin-bottom:20px;
+
+}
+
+.class{
+
+    border-left:4px solid #34a853;
+
+    background:white;
+
+    padding:20px;
+
+    margin-bottom:20px;
+
+}
+
+</style>
+
+</head>
+
+<body>
+
+<h1>controllers_gpt</h1>
+
+<p>controllers.gpt
+~~~~~~~~~~~~~~~~~
+
+Controller module for handling GPT generation requests.
+
+Provides an asynchronous endpoint function that delegates the generation
+task to the :class:`src.gpt.Gpt` service and formats the response.</p>
+
+<h2>Functions</h2>
+
+
+
+<div class="function">
+
+<h3>
+    
+    async 
+    
+    c_generate
+</h3>
+
+<p>Generate a response using the GPT service.
+
+Args:
+    payload: The input data required by :meth:`src.gpt.Gpt.generate`.
+        The exact type depends on the implementation of the GPT service.
+
+Returns:
+    tuple: A pair ``(message, data)`` where ``message`` is a success
+    string and ``data`` is a dictionary containing the generated results
+    under the ``"results"`` key.
+
+Raises:
+    HTTPException: Propagates a 500 Internal Server Error with the
+    exception detail when ``settings.DEBUG`` is ``False``.
+    Exception: Re‑raises the original exception when ``settings.DEBUG`` is
+    ``True`` to aid debugging.</p>
+
+<b>Arguments</b>
+
+<ul>
+
+
+
+<li>payload</li>
+
+
+
+</ul>
+
+</div>
+
+
+
+<h2>Classes</h2>
+
+
+
+
+
+</body>
+
+</html>

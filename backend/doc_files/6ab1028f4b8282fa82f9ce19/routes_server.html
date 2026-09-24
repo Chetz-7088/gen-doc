@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+
+<html>
+
+<head>
+
+<meta charset="utf-8">
+
+<title>routes_server</title>
+
+<style>
+
+body{
+    font-family:Arial;
+    max-width:1100px;
+    margin:auto;
+    padding:40px;
+    background:#fafafa;
+}
+
+pre{
+
+    background:#efefef;
+
+    padding:10px;
+
+}
+
+.function{
+
+    border-left:4px solid #4285f4;
+
+    background:white;
+
+    padding:20px;
+
+    margin-bottom:20px;
+
+}
+
+.class{
+
+    border-left:4px solid #34a853;
+
+    background:white;
+
+    padding:20px;
+
+    margin-bottom:20px;
+
+}
+
+</style>
+
+</head>
+
+<body>
+
+<h1>routes_server</h1>
+
+<p>FastAPI routes for server‑related operations.
+
+This module defines the HTTP endpoints under the ``/server`` prefix.
+Each endpoint delegates the actual business logic to a controller function
+and wraps the result in a :class:`models.response.Res` response model.
+
+Endpoints:
+    * ``GET /server/`` – Retrieve a list of servers.
+    * ``POST /server/`` – Add a new server.
+    * ``POST /server/memory`` – Get memory information for a server.
+    * ``POST /server/storage`` – Get storage information for a server.
+    * ``POST /server/ports`` – Get port information for a server.
+    * ``POST /server/system`` – Get system information for a server.</p>
+
+<h2>Functions</h2>
+
+
+
+<div class="function">
+
+<h3>
+    
+    async 
+    
+    get_servers
+</h3>
+
+<p>Retrieve all registered servers.
+
+Calls the ``c_get_servers`` controller to fetch server data and returns it
+wrapped in a :class:`models.response.Res` object.
+
+Returns:
+    Res: A response object containing a message and the list of servers.
+
+Raises:
+    HTTPException: Propagated from the controller if an error occurs.</p>
+
+<b>Arguments</b>
+
+<ul>
+
+
+
+</ul>
+
+</div>
+
+
+
+<div class="function">
+
+<h3>
+    
+    async 
+    
+    add_server
+</h3>
+
+<p>Add a new server to the inventory.
+
+The request body must conform to :class:`src.server.ServerPayload`.
+
+Args:
+    req (ServerPayload): The payload describing the server to add.
+
+Returns:
+    Res: A response object containing a confirmation message and the created
+    server data.
+
+Raises:
+    HTTPException: Propagated from the controller if validation fails or the
+    server cannot be created.</p>
+
+<b>Arguments</b>
+
+<ul>
+
+
+
+<li>req</li>
+
+
+
+</ul>
+
+</div>
+
+
+
+<div class="function">
+
+<h3>
+    
+    async 
+    
+    get_memory
+</h3>
+
+<p>Retrieve memory information for a specific server.
+
+Args:
+    req (ServerPayload): The server identifier payload.
+
+Returns:
+    Res: A response object containing a message and memory details.
+
+Raises:
+    HTTPException: Propagated from the controller on lookup failure.</p>
+
+<b>Arguments</b>
+
+<ul>
+
+
+
+<li>req</li>
+
+
+
+</ul>
+
+</div>
+
+
+
+<div class="function">
+
+<h3>
+    
+    async 
+    
+    get_storage
+</h3>
+
+<p>Retrieve storage information for a specific server.
+
+Args:
+    req (ServerPayload): The server identifier payload.
+
+Returns:
+    Res: A response object containing a message and storage details.
+
+Raises:
+    HTTPException: Propagated from the controller on lookup failure.</p>
+
+<b>Arguments</b>
+
+<ul>
+
+
+
+<li>req</li>
+
+
+
+</ul>
+
+</div>
+
+
+
+<div class="function">
+
+<h3>
+    
+    async 
+    
+    get_ports
+</h3>
+
+<p>Retrieve port information for a specific server.
+
+Args:
+    req (ServerPayload): The server identifier payload.
+
+Returns:
+    Res: A response object containing a message and port details.
+
+Raises:
+    HTTPException: Propagated from the controller on lookup failure.</p>
+
+<b>Arguments</b>
+
+<ul>
+
+
+
+<li>req</li>
+
+
+
+</ul>
+
+</div>
+
+
+
+<div class="function">
+
+<h3>
+    
+    async 
+    
+    get_system
+</h3>
+
+<p>Retrieve system information for a specific server.
+
+Args:
+    req (ServerPayload): The server identifier payload.
+
+Returns:
+    Res: A response object containing a message and system details.
+
+Raises:
+    HTTPException: Propagated from the controller on lookup failure.</p>
+
+<b>Arguments</b>
+
+<ul>
+
+
+
+<li>req</li>
+
+
+
+</ul>
+
+</div>
+
+
+
+<h2>Classes</h2>
+
+
+
+
+
+</body>
+
+</html>

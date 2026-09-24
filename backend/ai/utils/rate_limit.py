@@ -36,7 +36,10 @@ class TokenRateLimiter:
         while True:
             used = self.used_in_window
 
-            if used + tokens <= self.limit:
+            # A single request whose estimate exceeds the per-minute budget must
+            # still be allowed through once the window is idle; otherwise it would
+            # wait forever (used can never drop below 0).
+            if used == 0 or used + tokens <= self.limit:
                 return
 
             window_left = 60.0

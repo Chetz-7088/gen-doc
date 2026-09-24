@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+
+<html>
+
+<head>
+
+<meta charset="utf-8">
+
+<title>src_jwt</title>
+
+<style>
+
+body{
+    font-family:Arial;
+    max-width:1100px;
+    margin:auto;
+    padding:40px;
+    background:#fafafa;
+}
+
+pre{
+
+    background:#efefef;
+
+    padding:10px;
+
+}
+
+.function{
+
+    border-left:4px solid #4285f4;
+
+    background:white;
+
+    padding:20px;
+
+    margin-bottom:20px;
+
+}
+
+.class{
+
+    border-left:4px solid #34a853;
+
+    background:white;
+
+    padding:20px;
+
+    margin-bottom:20px;
+
+}
+
+</style>
+
+</head>
+
+<body>
+
+<h1>src_jwt</h1>
+
+<p>jwt module.
+
+Provides utilities for decoding JSON Web Tokens (JWT) using the
+`pyjwt` library. The module defines a Pydantic model for the payload
+required to decode a token and a thin wrapper class that logs actions
+and delegates the actual decoding to `jwt.decode`.</p>
+
+<h2>Functions</h2>
+
+
+
+<h2>Classes</h2>
+
+
+
+<div class="class">
+
+<h3>JwtPayload</h3>
+
+<p>Model representing the data required to decode a JWT.
+
+Attributes:
+    token: The JWT string to be decoded.
+    secret: The secret key (or public key) used for verification.
+    algorithms: A list of allowed algorithms for decoding, e.g. ["HS256"].</p>
+
+
+
+</div>
+
+
+
+<div class="class">
+
+<h3>Jwt</h3>
+
+<p>Utility class for JWT operations with integrated logging.</p>
+
+
+
+<h4>__init__</h4>
+
+<p>Create a new ``Jwt`` instance.
+
+Logs the creation of the object for debugging/tracing purposes.</p>
+
+
+
+<h4>decode</h4>
+
+<p>Decode a JWT using the supplied payload information.
+
+Args:
+    payload: An instance of :class:`JwtPayload` containing the token,
+        secret, and allowed algorithms.
+
+Returns:
+    A dictionary representing the decoded JWT claims.
+
+Raises:
+    Exception: Propagates any exception raised by ``jwt.decode``,
+        such as ``jwt.ExpiredSignatureError`` or ``jwt.InvalidTokenError``.</p>
+
+
+
+</div>
+
+
+
+
+
+</body>
+
+</html>
