@@ -30,8 +30,6 @@ const activePath = ref<string | null>(null);
 const activeTab = ref<"documented" | "original">("documented");
 const viewTab = ref<"code" | "analysis">("code");
 
-const analysisEnabled = ref(false);
-
 const logOpen = ref<Set<string>>(new Set());
 
 const aiLog = computed(() => report.value?.ai_log ?? []);
@@ -155,6 +153,12 @@ const failedCount = computed(
   () => documentedFiles.value.filter((f) => f.status === "failed").length
 );
 
+const allDocumented = computed(
+  () =>
+    documentedFiles.value.length > 0 &&
+    completedCount.value === documentedFiles.value.length
+);
+
 const codeContent = computed(() => {
   if (!activePath.value) {
     return "";
@@ -172,6 +176,24 @@ const codeLanguage = computed(() =>
 const hasOriginal = computed(
   () => typeof activeOriginal.value === "string"
 );
+
+const downloadAnalysis = () => {
+  const current = report.value;
+
+  if (!current?.final_analysis) {
+    return;
+  }
+
+  const blob = new Blob([current.final_analysis], { type: "text/markdown;charset=utf-8" });
+  const url = URL.createObjectURL(blob);
+  const anchor = document.createElement("a");
+  anchor.href = url;
+  anchor.download = `${repoDisplayName(current.repo_url).replace(/[^\w.-]+/g, "-")}-architecture-analysis.md`;
+  document.body.appendChild(anchor);
+  anchor.click();
+  anchor.remove();
+  URL.revokeObjectURL(url);
+};
 
 const analysisFailed = computed(
   () => report.value?.analysis_status === "failed"
@@ -196,11 +218,12 @@ const pickFile = (path: string) => {
 };
 
 const runAnalysis = async () => {
-  if (!analysisEnabled.value || analyzing.value) {
+  if (analyzing.value) {
     return;
   }
 
   analyzing.value = true;
+  viewTab.value = "analysis";
 
   try {
     await reportService.analyze(reportId);
@@ -407,105 +430,6 @@ const remove = async () => {
 
         <!-- Main workspace -->
         <div class="flex flex-col gap-3 lg:col-span-9">
-          <!-- Analyzing banner -->
-          <div
-            v-if="isAnalyzing"
-            class="card flex items-center gap-3 border-sky-400/20 p-4"
-          >
-            <svg class="h-4 w-4 shrink-0 animate-spin text-sky-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3">
-              <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor"></circle>
-              <path d="M12 2a10 10 0 0 1 10 10" stroke="currentColor" stroke-linecap="round"></path>
-            </svg>
-            <span class="text-sm text-sky-200">
-              Architecture analysis in progress — building the repo overview…
-            </span>
-          </div>
-
-          <!-- AI activity log (live view of every AI request; disappears once the final analysis is ready) -->
-          <div
-            v-if="(isAnalyzing || analysisFailed) && aiLog.length > 0"
-            class="card border-white/10 p-4"
-          >
-            <div class="flex items-center justify-between gap-3">
-              <h3 class="flex items-center gap-2 text-sm font-semibold tracking-wide text-slate-300 uppercase">
-                <svg
-                  v-if="isAnalyzing"
-                  class="h-3.5 w-3.5 animate-spin text-sky-400"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  stroke-width="3"
-                >
-                  <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor"></circle>
-                  <path d="M12 2a10 10 0 0 1 10 10" stroke="currentColor" stroke-linecap="round"></path>
-                </svg>
-                <svg v-else class="h-3.5 w-3.5 text-rose-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                  <circle cx="12" cy="12" r="10"></circle>
-                  <line x1="12" y1="8" x2="12" y2="12"></line>
-                  <line x1="12" y1="16" x2="12.01" y2="16"></line>
-                </svg>
-                AI activity
-              </h3>
-              <span class="text-xs text-slate-500">{{ aiLog.length }} call(s)</span>
-            </div>
-
-            <div class="code-scroll mt-3 max-h-80 space-y-2 overflow-y-auto">
-              <div
-                v-for="entry in [...aiLog].reverse()"
-                :key="entry._log_id"
-                class="rounded-lg border border-white/10 bg-white/[0.02] px-3 py-2"
-              >
-                <button
-                  class="flex w-full items-center gap-2 text-left"
-                  @click="toggleLog(entry._log_id)"
-                >
-                  <span
-                    v-if="entry.status === 'started'"
-                    class="h-2 w-2 shrink-0 animate-pulse rounded-full bg-sky-400"
-                  ></span>
-                  <span
-                    v-else-if="entry.status === 'success'"
-                    class="h-2 w-2 shrink-0 rounded-full bg-emerald-400"
-                  ></span>
-                  <span
-                    v-else
-                    class="h-2 w-2 shrink-0 rounded-full bg-rose-400"
-                  ></span>
-
-                  <span class="min-w-0">
-                    <span class="block truncate font-mono text-xs font-medium text-slate-200">
-                      {{ phaseLabel(entry.phase) }}
-                      <span class="font-normal text-slate-400">· {{ entry.detail }}</span>
-                    </span>
-                    <span class="mt-0.5 block truncate font-mono text-[10px] text-slate-500">
-                      {{ tokensText(entry) }} · {{ entry.model }} · {{ timeAgo(entry.timestamp) }}
-                    </span>
-                  </span>
-                </button>
-
-                <div v-if="logOpen.has(entry._log_id)" class="mt-2 space-y-2 border-t border-white/10 pt-2">
-                  <details v-if="entry.prompt" class="group">
-                    <summary class="cursor-pointer text-xs font-semibold text-indigo-300 select-none">
-                      View request
-                    </summary>
-                    <pre class="code-scroll max-h-60 overflow-y-auto rounded-lg bg-black/40 p-3 font-mono text-[11px] leading-relaxed whitespace-pre-wrap break-words text-slate-300">{{ entry.prompt }}</pre>
-                  </details>
-
-                  <details v-if="entry.response" class="group">
-                    <summary class="cursor-pointer text-xs font-semibold text-emerald-300 select-none">
-                      View response
-                    </summary>
-                    <pre class="code-scroll max-h-60 overflow-y-auto rounded-lg bg-black/40 p-3 font-mono text-[11px] leading-relaxed whitespace-pre-wrap break-words text-slate-300">{{ entry.response }}</pre>
-                  </details>
-
-                  <div v-if="entry.error" class="rounded-lg border border-rose-400/20 bg-rose-500/10 px-3 py-2 text-xs text-rose-300">
-                    {{ entry.error }}
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-
           <!-- Primary tabs -->
           <div class="card flex items-center gap-2 px-3 py-2.5">
             <div class="flex shrink-0 gap-1 rounded-lg bg-white/5 p-1">
@@ -522,15 +446,31 @@ const remove = async () => {
               </button>
               <button
                 class="rounded-md px-3.5 py-1.5 text-xs font-semibold transition"
-                :class="
+                :class="[
                   viewTab === 'analysis'
                     ? 'bg-indigo-500/80 text-white'
-                    : 'text-slate-400 hover:text-white'
-                "
-                :disabled="!report.final_analysis"
+                    : 'text-slate-400 hover:text-white',
+                  !allDocumented ? 'opacity-60' : '',
+                ]"
+                :disabled="!allDocumented"
                 @click="viewTab = 'analysis'"
               >
-                Architecture analysis
+                <span class="flex items-center gap-1.5">
+                  <svg
+                    v-if="!allDocumented"
+                    class="h-3 w-3"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  >
+                    <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+                    <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+                  </svg>
+                  Architecture analysis
+                </span>
               </button>
             </div>
 
@@ -556,20 +496,11 @@ const remove = async () => {
                   Previous analysis failed: {{ analysisError }}
                 </p>
               </div>
-
-              <label class="flex shrink-0 cursor-pointer items-center gap-2 text-sm text-slate-300">
-                <input
-                  v-model="analysisEnabled"
-                  type="checkbox"
-                  class="h-4 w-4 rounded accent-indigo-500"
-                />
-                Generate analysis
-              </label>
             </div>
 
             <button
               class="btn-primary btn-md mt-4"
-              :disabled="!analysisEnabled || analyzing"
+              :disabled="analyzing || !allDocumented"
               @click="runAnalysis"
             >
               {{ analyzing ? "Starting…" : "Run architecture analysis" }}
@@ -578,38 +509,6 @@ const remove = async () => {
 
           <!-- Code view -->
           <template v-if="viewTab === 'code'">
-            <div class="card flex items-center justify-between gap-3 px-4 py-2.5">
-              <span class="min-w-0 truncate font-mono text-xs text-slate-400">
-                {{ activePath || "Select a file" }}
-              </span>
-
-              <div class="flex shrink-0 gap-1 rounded-lg bg-white/5 p-1">
-                <button
-                  class="rounded-md px-3 py-1 text-xs font-semibold transition"
-                  :class="
-                    activeTab === 'documented'
-                      ? 'bg-indigo-500/80 text-white'
-                      : 'text-slate-400 hover:text-white'
-                  "
-                  @click="activeTab = 'documented'"
-                >
-                  Documented
-                </button>
-                <button
-                  class="rounded-md px-3 py-1 text-xs font-semibold transition"
-                  :class="
-                    activeTab === 'original'
-                      ? 'bg-indigo-500/80 text-white'
-                      : 'text-slate-400 hover:text-white'
-                  "
-                  :disabled="!hasOriginal && activePath !== null"
-                  @click="activeTab = 'original'"
-                >
-                  Original
-                </button>
-              </div>
-            </div>
-
             <div
               v-if="activeDocumented?.status === 'failed'"
               class="card border-rose-400/25 p-6 text-sm text-rose-300"
@@ -629,13 +528,160 @@ const remove = async () => {
               v-else
               :code="codeContent"
               :path="activePath ?? ''"
-            />
+            >
+              <template #actions>
+                <div class="flex shrink-0 gap-1 rounded-lg bg-white/5 p-1">
+                  <button
+                    class="rounded-md px-3 py-1 text-xs font-semibold transition"
+                    :class="
+                      activeTab === 'documented'
+                        ? 'bg-indigo-500/80 text-white'
+                        : 'text-slate-400 hover:text-white'
+                    "
+                    @click="activeTab = 'documented'"
+                  >
+                    Documented
+                  </button>
+                  <button
+                    class="rounded-md px-3 py-1 text-xs font-semibold transition"
+                    :class="
+                      activeTab === 'original'
+                        ? 'bg-indigo-500/80 text-white'
+                        : 'text-slate-400 hover:text-white'
+                    "
+                    :disabled="!hasOriginal && activePath !== null"
+                    @click="activeTab = 'original'"
+                  >
+                    Original
+                  </button>
+                </div>
+              </template>
+            </CodeViewer>
           </template>
 
           <!-- Analysis view -->
           <div v-else class="card">
-            <div class="code-scroll max-h-[74vh] overflow-y-auto px-6 py-8 sm:px-10 sm:py-10">
+            <!-- Live AI activity while computing (disappears once the final analysis is ready) -->
+            <div
+              v-if="(isAnalyzing || analysisFailed) && aiLog.length > 0"
+              class="p-4"
+            >
+              <div class="flex items-center justify-between gap-3">
+                <h3 class="flex items-center gap-2 text-sm font-semibold tracking-wide text-slate-300 uppercase">
+                  <svg
+                    v-if="isAnalyzing"
+                    class="h-3.5 w-3.5 animate-spin text-sky-400"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="3"
+                  >
+                    <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor"></circle>
+                    <path d="M12 2a10 10 0 0 1 10 10" stroke="currentColor" stroke-linecap="round"></path>
+                  </svg>
+                  <svg v-else class="h-3.5 w-3.5 text-rose-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="12" cy="12" r="10"></circle>
+                    <line x1="12" y1="8" x2="12" y2="12"></line>
+                    <line x1="12" y1="16" x2="12.01" y2="16"></line>
+                  </svg>
+                  AI activity
+                </h3>
+                <span class="text-xs text-slate-500">{{ aiLog.length }} call(s)</span>
+              </div>
+
+              <div
+                v-if="analysisFailed"
+                class="mt-3 rounded-lg border border-rose-400/20 bg-rose-500/10 px-3 py-2 text-xs text-rose-300"
+              >
+                Analysis failed: {{ analysisError }}
+              </div>
+
+              <div class="code-scroll mt-3 max-h-80 space-y-2 overflow-y-auto">
+                <div
+                  v-for="entry in [...aiLog].reverse()"
+                  :key="entry._log_id"
+                  class="rounded-lg border border-white/10 bg-white/[0.02] px-3 py-2"
+                >
+                  <button
+                    class="flex w-full items-center gap-2 text-left"
+                    @click="toggleLog(entry._log_id)"
+                  >
+                    <span
+                      v-if="entry.status === 'started'"
+                      class="h-2 w-2 shrink-0 animate-pulse rounded-full bg-sky-400"
+                    ></span>
+                    <span
+                      v-else-if="entry.status === 'success'"
+                      class="h-2 w-2 shrink-0 rounded-full bg-emerald-400"
+                    ></span>
+                    <span
+                      v-else
+                      class="h-2 w-2 shrink-0 rounded-full bg-rose-400"
+                    ></span>
+
+                    <span class="min-w-0">
+                      <span class="block truncate font-mono text-xs font-medium text-slate-200">
+                        {{ phaseLabel(entry.phase) }}
+                        <span class="font-normal text-slate-400">· {{ entry.detail }}</span>
+                      </span>
+                      <span class="mt-0.5 block truncate font-mono text-[10px] text-slate-500">
+                        {{ tokensText(entry) }} · {{ entry.model }} · {{ timeAgo(entry.timestamp) }}
+                      </span>
+                    </span>
+                  </button>
+
+                  <div v-if="logOpen.has(entry._log_id)" class="mt-2 space-y-2 border-t border-white/10 pt-2">
+                    <details v-if="entry.prompt" class="group">
+                      <summary class="cursor-pointer text-xs font-semibold text-indigo-300 select-none">
+                        View request
+                      </summary>
+                      <pre class="code-scroll max-h-60 overflow-y-auto rounded-lg bg-black/40 p-3 font-mono text-[11px] leading-relaxed whitespace-pre-wrap break-words text-slate-300">{{ entry.prompt }}</pre>
+                    </details>
+
+                    <details v-if="entry.response" class="group">
+                      <summary class="cursor-pointer text-xs font-semibold text-emerald-300 select-none">
+                        View response
+                      </summary>
+                      <pre class="code-scroll max-h-60 overflow-y-auto rounded-lg bg-black/40 p-3 font-mono text-[11px] leading-relaxed whitespace-pre-wrap break-words text-slate-300">{{ entry.response }}</pre>
+                    </details>
+
+                    <div v-if="entry.error" class="rounded-lg border border-rose-400/20 bg-rose-500/10 px-3 py-2 text-xs text-rose-300">
+                      {{ entry.error }}
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div
+              v-else-if="isAnalyzing"
+              class="flex items-center gap-3 p-6 text-sm text-sky-200"
+            >
+              <svg class="h-4 w-4 shrink-0 animate-spin text-sky-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3">
+                <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor"></circle>
+                <path d="M12 2a10 10 0 0 1 10 10" stroke="currentColor" stroke-linecap="round"></path>
+              </svg>
+              Architecture analysis in progress — building the repo overview…
+            </div>
+
+            <div
+              v-else
+              class="code-scroll max-h-[74vh] overflow-y-auto px-6 py-8 sm:px-10 sm:py-10"
+            >
               <div class="mx-auto max-w-[75ch]">
+                <div
+                  v-if="report.final_analysis"
+                  class="mb-6 flex items-center justify-end"
+                >
+                  <button class="btn-ghost btn-sm" @click="downloadAnalysis">
+                    <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                      <polyline points="7 10 12 15 17 10"></polyline>
+                      <line x1="12" y1="15" x2="12" y2="3"></line>
+                    </svg>
+                  </button>
+                </div>
+
                 <MarkdownView
                   v-if="report.final_analysis"
                   :source="report.final_analysis"

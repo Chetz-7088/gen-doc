@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+
+<html>
+
+<head>
+
+<meta charset="utf-8">
+
+<title>backend_controllers_authentication_register</title>
+
+<style>
+
+body{
+    font-family:Arial;
+    max-width:1100px;
+    margin:auto;
+    padding:40px;
+    background:#fafafa;
+}
+
+pre{
+
+    background:#efefef;
+
+    padding:10px;
+
+}
+
+.function{
+
+    border-left:4px solid #4285f4;
+
+    background:white;
+
+    padding:20px;
+
+    margin-bottom:20px;
+
+}
+
+.class{
+
+    border-left:4px solid #34a853;
+
+    background:white;
+
+    padding:20px;
+
+    margin-bottom:20px;
+
+}
+
+</style>
+
+</head>
+
+<body>
+
+<h1>backend_controllers_authentication_register</h1>
+
+<p>@fileoverview Controller for handling user registration.
+This module exports an asynchronous Express middleware function that validates
+incoming registration data, checks for duplicate email/username, hashes the
+password, creates a new user document, and returns a success response.
+Dependencies:
+- {@link ../../models/Users} – Mongoose model for user documents.
+- {@link bcrypt} – Library for hashing passwords.
+- {@link joi} – Schema validation library.
+@module backend/controllers/authentication/register</p>
+
+<h2>Functions</h2>
+
+
+
+<h2>Classes</h2>
+
+
+
+
+
+<h2>Source Code</h2>
+
+<pre>/**
+ * @fileoverview Controller for handling user registration.
+ *
+ * This module exports an asynchronous Express middleware function that validates
+ * incoming registration data, checks for duplicate email/username, hashes the
+ * password, creates a new user document, and returns a success response.
+ *
+ * Dependencies:
+ * - {@link ../../models/Users} – Mongoose model for user documents.
+ * - {@link bcrypt} – Library for hashing passwords.
+ * - {@link joi} – Schema validation library.
+ *
+ * @module backend/controllers/authentication/register
+ */
+
+const User = require(&#39;../../models/Users&#39;);
+const bcrypt = require(&#39;bcrypt&#39;);
+const joi = require(&#39;joi&#39;); // For detailed validations
+
+/**
+ * Express middleware to register a new user.
+ *
+ * @async
+ * @function register
+ * @param {import(&#39;express&#39;).Request} req - Express request object containing user data in `req.body`.
+ * @param {import(&#39;express&#39;).Response} res - Express response object used to send JSON response.
+ * @param {import(&#39;express&#39;).NextFunction} next - Callback to forward errors to the error‑handling middleware.
+ *
+ * @returns {Promise&lt;void&gt;} Resolves when the response has been sent or an error is passed to `next`.
+ *
+ * @throws {Error} Throws with `statusCode` 400 for validation errors or duplicate entries.
+ *
+ * @example
+ * // In an Express router:
+ * const express = require(&#39;express&#39;);
+ * const router = express.Router();
+ * const register = require(&#39;./register&#39;);
+ *
+ * router.post(&#39;/register&#39;, register);
+ */
+const register = async (req, res, next) =&gt; {
+    console.log(&#39;Welcome to user data submission&#39;);
+
+    try {
+        // Extract required fields from request body
+        const {
+            firstName,
+            lastName,
+            username,
+            email,
+            batteryType,
+            address,
+            city,
+            state,
+            country,
+            phone,
+            password,
+        } = req.body;
+
+        // Hash the plain‑text password with a salt round of 10
+        const en_password = await bcrypt.hash(password, 10);
+
+        // Validate the incoming data against the Joi schema
+        const { error: validationError } = validateUser(req.body);
+        if (validationError) {
+            const error = new Error(validationError.details[0].message);
+            error.statusCode = 400;
+            throw error;
+        }
+
+        // Normalize email for case‑insensitive uniqueness check
+        const formatted_email = email.toLowerCase();
+
+        // Ensure email is not already registered
+        if (await User.findOne({ email: formatted_email })) {
+            const error = new Error(&#39;This email id already exists.&#39;);
+            error.statusCode = 400;
+            throw error;
+        }
+
+        // Ensure username is not already taken
+        if (await User.findOne({ username })) {
+            const error = new Error(&#39;This username already exists.&#39;);
+            error.statusCode = 400;
+            throw error;
+        }
+
+        // Normalize names to lower case for consistent storage
+        const formatted_firstName = firstName.toLowerCase();
+        const formatted_lastName = lastName.toLowerCase();
+
+        // Create a new user document
+        const newUser = new User({
+            firstName: formatted_firstName,
+            lastName: formatted_lastName,
+            username,
+            email: formatted_email,
+            batteryType,
+            address,
+            city,
+            state,
+            country,
+            phone,
+            password: en_password,
+        });
+
+        // Persist the user to the database
+        await newUser.save();
+
+        // Respond with success payload
+        res.status(201).json({
+            message: &#39;User registered successfully&#39;,
+            userId: newUser._id,
+            status: true,
+        });
+    } catch (error) {
+        console.log(error);
+        // Forward error to centralized error handler
+        next(error);
+    }
+};
+
+module.exports = register;
+
+/**
+ * Validates user registration data using Joi.
+ *
+ * @function validateUser
+ * @param {Object} data - The raw registration payload (typically `req.body`).
+ * @param {string} data.firstName - User&#39;s first name.
+ * @param {string} data.lastName - User&#39;s last name.
+ * @param {string} data.username - Desired username.
+ * @param {string} data.email - User&#39;s email address.
+ * @param {string} data.batteryType - Type of battery (application‑specific).
+ * @param {string} data.address - Street address.
+ * @param {string} data.city - City name.
+ * @param {string} data.state - State or province.
+ * @param {string} data.country - Country name.
+ * @param {string} data.phone - Contact phone number.
+ * @param {string} data.password - Plain‑text password.
+ *
+ * @returns {{ error?: import(&#39;joi&#39;).ValidationError }} Validation result; `error` is present when validation fails.
+ *
+ * @example
+ * const { error } = validateUser(req.body);
+ * if (error) {
+ *   // handle validation error
+ * }
+ */
+function validateUser(data) {
+    const schema = joi.object({
+        firstName: joi
+            .string()
+            .min(2)
+            .max(50)
+            .required()
+            .messages({
+                &#39;string.base&#39;: &#39;First name must be a string.&#39;,
+                &#39;string.min&#39;: &#39;First name must be at least 2 characters.&#39;,
+                &#39;string.max&#39;: &#39;First name cannot exceed 50 characters.&#39;,
+                &#39;any.required&#39;: &#39;First name is required.&#39;,
+            }),
+        lastName: joi
+            .string()
+            .min(2)
+            .max(50)
+            .required()
+            .messages({
+                &#39;string.base&#39;: &#39;Last name must be a string.&#39;,
+                &#39;string.min&#39;: &#39;Last name must be at least 2 characters.&#39;,
+                &#39;string.max&#39;: &#39;Last name cannot exceed 50 characters.&#39;,
+                &#39;any.required&#39;: &#39;Last name is required.&#39;,
+            }),
+        username: joi
+            .string()
+            .min(3)
+            .max(20)
+            .required()
+            .messages({
+                &#39;string.base&#39;: &#39;Username must be a string.&#39;,
+                &#39;string.min&#39;: &#39;Username must be at least 3 characters.&#39;,
+                &#39;string.max&#39;: &#39;Username cannot exceed 20 characters.&#39;,
+                &#39;any.required&#39;: &#39;Username is required.&#39;,
+            }),
+        email: joi
+            .string()
+            .email()
+            .required()
+            .messages({
+                &#39;string.base&#39;: &#39;Email must be a string.&#39;,
+                &#39;string.email&#39;: &#39;Email format is invalid.&#39;,
+                &#39;any.required&#39;: &#39;Email is required.&#39;,
+            }),
+        batteryType: joi
+            .string()
+            .required()
+            .messages({
+                &#39;string.base&#39;: &#39;Battery type must be a string.&#39;,
+                &#39;any.required&#39;: &#39;Battery type is required.&#39;,
+            }),
+        address: joi
+            .string()
+            .required()
+            .messages({
+                &#39;string.base&#39;: &#39;Address must be a string.&#39;,
+                &#39;any.required&#39;: &#39;Address is required.&#39;,
+            }),
+        city: joi
+            .string()
+            .required()
+            .messages({
+                &#39;string.base&#39;: &#39;City must be a string.&#39;,
+                &#39;any.required&#39;: &#39;City is required.&#39;,
+            }),
+        state: joi
+            .string()
+            .required()
+            .messages({
+                &#39;string.base&#39;: &#39;State must be a string.&#39;,
+                &#39;any.required&#39;: &#39;State is required.&#39;,
+            }),
+        country: joi
+            .string()
+            .required()
+            .messages({
+                &#39;string.base&#39;: &#39;Country must be a string.&#39;,
+                &#39;any.required&#39;: &#39;Country is required.&#39;,
+            }),
+        phone: joi
+            .string()
+            .pattern(/^[0-9]{7,15}$/)
+            .required()
+            .messages({
+                &#39;string.base&#39;: &#39;Phone must be a string of digits.&#39;,
+                &#39;string.pattern.base&#39;: &#39;Phone must contain 7 to 15 digits.&#39;,
+                &#39;any.required&#39;: &#39;Phone is required.&#39;,
+            }),
+        password: joi
+            .string()
+            .min(6)
+            .required()
+            .messages({
+                &#39;string.base&#39;: &#39;Password must be a string.&#39;,
+                &#39;string.min&#39;: &#39;Password must be at least 6 characters.&#39;,
+                &#39;any.required&#39;: &#39;Password is required.&#39;,
+            }),
+    });
+
+    // Perform validation and return the result
+    return schema.validate(data, { abortEarly: false });
+}</pre>
+
+
+
+</body>
+
+</html>

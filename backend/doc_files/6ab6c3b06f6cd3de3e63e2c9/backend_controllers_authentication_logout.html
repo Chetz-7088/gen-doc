@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+
+<html>
+
+<head>
+
+<meta charset="utf-8">
+
+<title>backend_controllers_authentication_logout</title>
+
+<style>
+
+body{
+    font-family:Arial;
+    max-width:1100px;
+    margin:auto;
+    padding:40px;
+    background:#fafafa;
+}
+
+pre{
+
+    background:#efefef;
+
+    padding:10px;
+
+}
+
+.function{
+
+    border-left:4px solid #4285f4;
+
+    background:white;
+
+    padding:20px;
+
+    margin-bottom:20px;
+
+}
+
+.class{
+
+    border-left:4px solid #34a853;
+
+    background:white;
+
+    padding:20px;
+
+    margin-bottom:20px;
+
+}
+
+</style>
+
+</head>
+
+<body>
+
+<h1>backend_controllers_authentication_logout</h1>
+
+<p>Logout controller.
+Handles user logout requests by sending a success response.
+@module backend/controllers/authentication/logout</p>
+
+<h2>Functions</h2>
+
+
+
+<h2>Classes</h2>
+
+
+
+
+
+<h2>Source Code</h2>
+
+<pre>/**
+ * Logout controller.
+ *
+ * Handles user logout requests by sending a success response.
+ *
+ * @module backend/controllers/authentication/logout
+ */
+
+ /**
+  * Asynchronous Express middleware to handle logout.
+  *
+  * @param {import(&#39;express&#39;).Request} req - The Express request object.
+  * @param {import(&#39;express&#39;).Response} res - The Express response object.
+  * @param {import(&#39;express&#39;).NextFunction} next - The next middleware function.
+  * @returns {Promise&lt;void&gt;} Resolves when the response has been sent.
+  *
+  * @example
+  * // In an Express router:
+  * const express = require(&#39;express&#39;);
+  * const router = express.Router();
+  * const logout = require(&#39;./backend/controllers/authentication/logout&#39;);
+  *
+  * router.post(&#39;/logout&#39;, logout);
+  *
+  * // Client receives:
+  * // { message: &#39;Logged out successfully&#39;, status: true }
+  *
+  * @throws Will forward any caught error to the next error‑handling middleware.
+  */
+const logout = async (req, res, next) =&gt; {
+  try {
+    res
+      .status(200)
+      .json({ message: &#39;Logged out successfully&#39;, status: true });
+  } catch (err) {
+    next(err);
+  }
+};
+
+module.exports = logout;</pre>
+
+
+
+</body>
+
+</html>

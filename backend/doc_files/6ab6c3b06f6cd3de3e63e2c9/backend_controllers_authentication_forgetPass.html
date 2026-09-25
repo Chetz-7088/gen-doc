@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+
+<html>
+
+<head>
+
+<meta charset="utf-8">
+
+<title>backend_controllers_authentication_forgetPass</title>
+
+<style>
+
+body{
+    font-family:Arial;
+    max-width:1100px;
+    margin:auto;
+    padding:40px;
+    background:#fafafa;
+}
+
+pre{
+
+    background:#efefef;
+
+    padding:10px;
+
+}
+
+.function{
+
+    border-left:4px solid #4285f4;
+
+    background:white;
+
+    padding:20px;
+
+    margin-bottom:20px;
+
+}
+
+.class{
+
+    border-left:4px solid #34a853;
+
+    background:white;
+
+    padding:20px;
+
+    margin-bottom:20px;
+
+}
+
+</style>
+
+</head>
+
+<body>
+
+<h1>backend_controllers_authentication_forgetPass</h1>
+
+<p>@fileoverview
+Controller for handling password reset (forgot password) requests.
+Generates a one‑time password (OTP), stores a hashed version with an expiry,
+sends the OTP via email, and returns a temporary token for subsequent verification.
+The flow:
+1. Validate the incoming email address.
+2. Locate the user; if not found, respond with an unauthorized error.
+3. Enforce a minimum interval between OTP requests (1 minute).
+4. Generate a numeric OTP, hash it, and store it together with a token and timestamps.
+5. Email the plain OTP to the user.
+6. Respond with success, the temporary token, and the next allowed resend time.
+@requires ../../models/Users
+@requires bcrypt
+@requires crypto
+@requires joi
+@requires dotenv
+@requires ../../utils/sendMail</p>
+
+<h2>Functions</h2>
+
+
+
+<h2>Classes</h2>
+
+
+
+
+
+<h2>Source Code</h2>
+
+<pre>/**
+ * @fileoverview
+ * Controller for handling password reset (forgot password) requests.
+ * Generates a one‑time password (OTP), stores a hashed version with an expiry,
+ * sends the OTP via email, and returns a temporary token for subsequent verification.
+ *
+ * The flow:
+ * 1. Validate the incoming email address.
+ * 2. Locate the user; if not found, respond with an unauthorized error.
+ * 3. Enforce a minimum interval between OTP requests (1 minute).
+ * 4. Generate a numeric OTP, hash it, and store it together with a token and timestamps.
+ * 5. Email the plain OTP to the user.
+ * 6. Respond with success, the temporary token, and the next allowed resend time.
+ *
+ * @requires ../../models/Users
+ * @requires bcrypt
+ * @requires crypto
+ * @requires joi
+ * @requires dotenv
+ * @requires ../../utils/sendMail
+ */
+
+const User = require(&#39;../../models/Users&#39;);
+const bcrypt = require(&#39;bcrypt&#39;);
+const crypto = require(&#39;crypto&#39;);
+const joi = require(&#34;joi&#34;);
+require(&#39;dotenv&#39;).config();
+const sendMail = require(&#39;../../utils/sendMail&#39;);
+
+// OTP validity period (10 minutes)
+const otpExpiryTime = 10 * 60 * 1000;
+
+/**
+ * Handles a &#34;forgot password&#34; request.
+ *
+ * @async
+ * @function forgetPass
+ * @param {import(&#39;express&#39;).Request} req - Express request object containing `email` in the body.
+ * @param {import(&#39;express&#39;).Response} res - Express response object used to send JSON output.
+ * @param {import(&#39;express&#39;).NextFunction} next - Express next middleware function for error handling.
+ *
+ * @throws {Error} 400 - Validation error when the supplied email is missing or malformed.
+ * @throws {Error} 401 - When no user exists for the provided email address.
+ * @throws {Error} 429 - When an OTP was recently sent and the client must wait before requesting another.
+ *
+ * @example
+ * // POST /api/auth/forgot-password
+ * // Body: { &#34;email&#34;: &#34;user@example.com&#34; }
+ * // Successful response:
+ * // {
+ * //   &#34;message&#34;: &#34;OTP sent successfully&#34;,
+ * //   &#34;status&#34;: true,
+ * //   &#34;token&#34;: &#34;a1b2c3...&#34;,
+ * //   &#34;resendPermission&#34;: 1623847200000
+ * // }
+ *
+ * @returns {Promise&lt;void&gt;} Sends a JSON response; does not return a value.
+ */
+const forgetPass = async (req, res, next) =&gt; {
+    console.log(&#34;Change your password!&#34;);
+
+    try {
+        const { email } = req.body;
+
+        // Validate request payload
+        const { error: validationError } = validateLogin(req.body);
+        if (validationError) {
+            const error = new Error(validationError.details[0].message);
+            error.statusCode = 400;
+            throw error;
+        }
+
+        // Normalize email for case‑insensitive lookup
+        const formatted_email = email.toLowerCase();
+        const user = await User.findOne({ email: formatted_email });
+        if (!user) {
+            const error = new Error(&#34;User not found.&#34;);
+            error.statusCode = 401; // unauthorized access
+            throw error;
+        }
+
+        // Enforce a 1‑minute cooldown between OTP requests
+        const sendTime = new Date(user.otp.sendTime);
+        sendTime.setMinutes(sendTime.getMinutes() + 1);
+        const updatedTime = sendTime.getTime();
+
+        if (user.otp.otp &amp;&amp; updatedTime &gt; Date.now()) {
+            const remainingSec = Math.floor((updatedTime - Date.now()) / 1000);
+            const error = new Error(
+                `Multiple OTP requests. Please wait for ${remainingSec} sec or try entering the OTP already sent on your email.`
+            );
+            error.statusCode = 429;
+            throw error;
+        }
+
+        // Generate a 6‑digit OTP and hash it for storage
+        const otp = crypto.randomInt(100000, 1000000);
+        const hashedOtp = await bcrypt.hash(otp.toString(), 10);
+
+        // Generate a random token to be used for OTP verification later
+        const token = crypto.randomBytes(32).toString(&#39;hex&#39;);
+
+        // Store OTP details on the user document
+        user.otp = {
+            otp: hashedOtp,
+            sendTime: Date.now(),
+            token: token,
+            expiryTime: Date.now() + otpExpiryTime,
+        };
+
+        await user.save();
+
+        // Send the plain OTP via email
+        sendMail(otp, formatted_email);
+
+        // Respond with success and token information
+        res.status(200).json({
+            message: &#34;OTP sent successfully&#34;,
+            status: true,
+            token: token,
+            resendPermission: user.otp.sendTime + (60 * 1000), // timestamp when next OTP can be requested
+        });
+
+    } catch (error) {
+        console.log(error);
+        next(error);
+    }
+};
+
+module.exports = forgetPass;
+
+/**
+ * Validates the request body for the forgot‑password endpoint.
+ *
+ * @function validateLogin
+ * @param {Object} data - The request payload to validate.
+ * @param {string} data.email - Email address of the user requesting a password reset.
+ *
+ * @returns {{ error?: import(&#39;joi&#39;).ValidationError, value: Object }}
+ *   The result of Joi validation; `error` is present when validation fails.
+ *
+ * @example
+ * const { error } = validateLogin({ email: &#34;invalid&#34; });
+ * // error.message =&gt; &#39;&#34;email&#34; must be a valid email&#39;
+ */
+function validateLogin(data) {
+    const schema = joi.object({
+        email: joi.string().email().required().messages({
+            &#34;string.base&#34;: &#34;Email must be a string.&#34;,
+            &#34;string.email&#34;: &#34;Email format is invalid.&#34;,
+            &#34;any.required&#34;: &#34;Email is required.&#34;,
+        })
+    });
+
+    return schema.validate(data, {
+        abortEarly: false
+    });
+}</pre>
+
+
+
+</body>
+
+</html>

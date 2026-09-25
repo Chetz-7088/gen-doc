@@ -10,15 +10,25 @@ fi
 
 if [ -z "$2" ]; then
   echo "❌ Target branch required"
-  echo "Usage: ./git-auto.sh \"message\" target-branch"
+    echo "Usage: ./git-auto.sh \"message\" target-branch [remote]"
   exit 1
 fi
 
 target_branch="$2"
 message="$1"
 
+remote="${3:-origin}"
+
+if ! git remote | grep -qx "$remote"; then
+    echo "❌ Remote '$remote' does not exist"
+    echo "Available remotes:"
+    git remote | sed 's/^/  - /'
+    exit 1
+fi
+
 echo "Current branch: $current_branch"
 echo "Target branch: $target_branch"
+echo "Remote: $remote"
 
 if ! git show-ref --verify --quiet refs/heads/$target_branch; then
     echo "❌ Target branch '$target_branch' does not exist"
@@ -43,7 +53,7 @@ if [ $? -ne 0 ]; then
     exit 1
 fi
 
-git push
+git push $remote $target_branch
 
 git switch $current_branch
 
