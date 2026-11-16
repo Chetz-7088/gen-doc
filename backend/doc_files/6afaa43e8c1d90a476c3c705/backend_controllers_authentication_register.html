@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+
+<html>
+
+<head>
+
+<meta charset="utf-8">
+
+<title>backend_controllers_authentication_register</title>
+
+<style>
+
+body{
+    font-family:Arial;
+    max-width:1100px;
+    margin:auto;
+    padding:40px;
+    background:#fafafa;
+}
+
+pre{
+
+    background:#efefef;
+
+    padding:10px;
+
+}
+
+.function{
+
+    border-left:4px solid #4285f4;
+
+    background:white;
+
+    padding:20px;
+
+    margin-bottom:20px;
+
+}
+
+.class{
+
+    border-left:4px solid #34a853;
+
+    background:white;
+
+    padding:20px;
+
+    margin-bottom:20px;
+
+}
+
+</style>
+
+</head>
+
+<body>
+
+<h1>backend_controllers_authentication_register</h1>
+
+<p>@fileoverview Controller for handling user registration.
+This module defines the `register` middleware function that validates incoming
+registration data, checks for duplicate email/username, hashes the password,
+creates a new user document, and returns a success response.
+Dependencies:
+- {@link ../../models/Users} – Mongoose model for the `User` collection.
+- {@link bcrypt} – Library for hashing passwords.
+- {@link joi} – Schema validation library.
+@module backend/controllers/authentication/register</p>
+
+<h2>Functions</h2>
+
+
+
+<h2>Classes</h2>
+
+
+
+
+
+<h2>Source Code</h2>
+
+<pre>/**
+ * @fileoverview Controller for handling user registration.
+ *
+ * This module defines the `register` middleware function that validates incoming
+ * registration data, checks for duplicate email/username, hashes the password,
+ * creates a new user document, and returns a success response.
+ *
+ * Dependencies:
+ * - {@link ../../models/Users} – Mongoose model for the `User` collection.
+ * - {@link bcrypt} – Library for hashing passwords.
+ * - {@link joi} – Schema validation library.
+ *
+ * @module backend/controllers/authentication/register
+ */
+
+const User = require(&#39;../../models/Users&#39;);
+const bcrypt = require(&#39;bcrypt&#39;);
+const joi = require(&#39;joi&#39;); // For detailed validations
+
+/**
+ * Register a new user.
+ *
+ * This Express middleware validates the request body, ensures the email and
+ * username are unique, hashes the password, saves the user to the database,
+ * and sends a JSON response with the created user&#39;s ID.
+ *
+ * @param {Object} req - Express request object.
+ * @param {Object} req.body - The registration payload.
+ * @param {string} req.body.firstName - User&#39;s first name.
+ * @param {string} req.body.lastName - User&#39;s last name.
+ * @param {string} req.body.username - Desired username (must be unique).
+ * @param {string} req.body.email - User&#39;s email address (must be unique).
+ * @param {string} req.body.batteryType - Type of battery the user uses.
+ * @param {string} req.body.address - Street address.
+ * @param {string} req.body.city - City name.
+ * @param {string} req.body.state - State or province.
+ * @param {string} req.body.country - Country name.
+ * @param {string} req.body.phone - Contact phone number.
+ * @param {string} req.body.password - Plain‑text password.
+ *
+ * @param {Object} res - Express response object.
+ * @param {Function} next - Express next middleware function.
+ *
+ * @returns {Promise&lt;void&gt;} Sends a JSON response or forwards an error.
+ *
+ * @throws {Error} Validation errors (statusCode 400).
+ * @throws {Error} Duplicate email or username (statusCode 400).
+ *
+ * @example
+ * // Using Express
+ * const express = require(&#39;express&#39;);
+ * const router = express.Router();
+ * const register = require(&#39;./backend/controllers/authentication/register&#39;);
+ *
+ * router.post(&#39;/register&#39;, register);
+ */
+const register = async (req, res, next) =&gt; {
+    console.log(&#39;Welcome to user data submission&#39;);
+
+    try {
+        const {
+            firstName,
+            lastName,
+            username,
+            email,
+            batteryType,
+            address,
+            city,
+            state,
+            country,
+            phone,
+            password,
+        } = req.body;
+
+        // Validate request payload
+        const { error: validationError } = validateUser(req.body);
+        if (validationError) {
+            const error = new Error(validationError.details[0].message);
+            error.statusCode = 400;
+            throw error;
+        }
+
+        // Hash password before storing
+        const en_password = await bcrypt.hash(password, 10);
+
+        // Normalise email for case‑insensitive comparison
+        const formatted_email = email.toLowerCase();
+
+        // Ensure email uniqueness
+        if (await User.findOne({ email: formatted_email })) {
+            const error = new Error(&#39;This email id already exists.&#39;);
+            error.statusCode = 400;
+            throw error;
+        }
+
+        // Ensure username uniqueness
+        if (await User.findOne({ username })) {
+            const error = new Error(&#39;This username already exists.&#39;);
+            error.statusCode = 400;
+            throw error;
+        }
+
+        // Normalise names for consistency
+        const formatted_firstName = firstName.toLowerCase();
+        const formatted_lastName = lastName.toLowerCase();
+
+        // Create new user document
+        const newUser = new User({
+            firstName: formatted_firstName,
+            lastName: formatted_lastName,
+            username,
+            email: formatted_email,
+            batteryType,
+            address,
+            city,
+            state,
+            country,
+            phone,
+            password: en_password,
+        });
+
+        // Persist user to the database
+        await newUser.save();
+
+        // Respond with success payload
+        res.status(201).json({
+            message: &#39;User registered successfully&#39;,
+            userId: newUser._id,
+            status: true,
+        });
+    } catch (error) {
+        console.log(error);
+        next(error);
+    }
+};
+
+module.exports = register;
+
+/**
+ * Validate registration payload using Joi schema.
+ *
+ * @param {Object} data - The raw request body.
+ * @returns {{ error?: import(&#39;joi&#39;).ValidationError }} Validation result.
+ *
+ * @throws {Error} If the schema definition itself is invalid (unlikely).
+ *
+ * @example
+ * const { error } = validateUser(req.body);
+ * if (error) { /* handle validation error *\/ }
+ */
+function validateUser(data) {
+    const schema = joi.object({
+        firstName: joi
+            .string()
+            .min(2)
+            .max(50)
+            .required()
+            .messages({
+                &#39;string.base&#39;: &#39;First name must be a string.&#39;,
+                &#39;string.min&#39;: &#39;First name must be at least 2 characters.&#39;,
+                &#39;string.max&#39;: &#39;First name cannot exceed 50 characters.&#39;,
+                &#39;any.required&#39;: &#39;First name is required.&#39;,
+            }),
+        lastName: joi
+            .string()
+            .min(2)
+            .max(50)
+            .required()
+            .messages({
+                &#39;string.base&#39;: &#39;Last name must be a string.&#39;,
+                &#39;string.min&#39;: &#39;Last name must be at least 2 characters.&#39;,
+                &#39;string.max&#39;: &#39;Last name cannot exceed 50 characters.&#39;,
+                &#39;any.required&#39;: &#39;Last name is required.&#39;,
+            }),
+        username: joi
+            .string()
+            .min(3)
+            .max(20)
+            .required()
+            .messages({
+                &#39;string.base&#39;: &#39;Username must be a string.&#39;,
+                &#39;string.min&#39;: &#39;Username must be at least 3 characters.&#39;,
+                &#39;string.max&#39;: &#39;Username cannot exceed 20 characters.&#39;,
+                &#39;any.required&#39;: &#39;Username is required.&#39;,
+            }),
+        email: joi
+            .string()
+            .email()
+            .required()
+            .messages({
+                &#39;string.base&#39;: &#39;Email must be a string.&#39;,
+                &#39;string.email&#39;: &#39;Email format is invalid.&#39;,
+                &#39;any.required&#39;: &#39;Email is required.&#39;,
+            }),
+        batteryType: joi
+            .string()
+            .required()
+            .messages({
+                &#39;string.base&#39;: &#39;Battery type must be a string.&#39;,
+                &#39;any.required&#39;: &#39;Battery type is required.&#39;,
+            }),
+        address: joi
+            .string()
+            .min(5)
+            .max(100)
+            .required()
+            .messages({
+                &#39;string.base&#39;: &#39;Address must be a string.&#39;,
+                &#39;string.min&#39;: &#39;Address must be at least 5 characters.&#39;,
+                &#39;string.max&#39;: &#39;Address cannot exceed 100 characters.&#39;,
+                &#39;any.required&#39;: &#39;Address is required.&#39;,
+            }),
+        city: joi
+            .string()
+            .min(2)
+            .max(50)
+            .required()
+            .messages({
+                &#39;string.base&#39;: &#39;City must be a string.&#39;,
+                &#39;string.min&#39;: &#39;City must be at least 2 characters.&#39;,
+                &#39;string.max&#39;: &#39;City cannot exceed 50 characters.&#39;,
+                &#39;any.required&#39;: &#39;City is required.&#39;,
+            }),
+        state: joi
+            .string()
+            .min(2)
+            .max(50)
+            .required()
+            .messages({
+                &#39;string.base&#39;: &#39;State must be a string.&#39;,
+                &#39;string.min&#39;: &#39;State must be at least 2 characters.&#39;,
+                &#39;string.max&#39;: &#39;State cannot exceed 50 characters.&#39;,
+                &#39;any.required&#39;: &#39;State is required.&#39;,
+            }),
+        country: joi
+            .string()
+            .min(2)
+            .max(50)
+            .required()
+            .messages({
+                &#39;string.base&#39;: &#39;Country must be a string.&#39;,
+                &#39;string.min&#39;: &#39;Country must be at least 2 characters.&#39;,
+                &#39;string.max&#39;: &#39;Country cannot exceed 50 characters.&#39;,
+                &#39;any.required&#39;: &#39;Country is required.&#39;,
+            }),
+        phone: joi
+            .string()
+            .pattern(/^[0-9]{7,15}$/)
+            .required()
+            .messages({
+                &#39;string.base&#39;: &#39;Phone must be a string of digits.&#39;,
+                &#39;string.pattern.base&#39;:
+                    &#39;Phone must contain only numbers and be 7 to 15 digits long.&#39;,
+                &#39;any.required&#39;: &#39;Phone is required.&#39;,
+            }),
+        password: joi
+            .string()
+            .min(8)
+            .required()
+            .messages({
+                &#39;string.base&#39;: &#39;Password must be a string.&#39;,
+                &#39;string.min&#39;: &#39;Password must be at least 8 characters.&#39;,
+                &#39;any.required&#39;: &#39;Password is required.&#39;,
+            }),
+    });
+
+    // Validate the provided data against the schema
+    return schema.validate(data, { abortEarly: false });
+}</pre>
+
+
+
+</body>
+
+</html>

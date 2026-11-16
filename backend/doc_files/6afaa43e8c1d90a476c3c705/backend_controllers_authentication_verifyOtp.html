@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+
+<html>
+
+<head>
+
+<meta charset="utf-8">
+
+<title>backend_controllers_authentication_verifyOtp</title>
+
+<style>
+
+body{
+    font-family:Arial;
+    max-width:1100px;
+    margin:auto;
+    padding:40px;
+    background:#fafafa;
+}
+
+pre{
+
+    background:#efefef;
+
+    padding:10px;
+
+}
+
+.function{
+
+    border-left:4px solid #4285f4;
+
+    background:white;
+
+    padding:20px;
+
+    margin-bottom:20px;
+
+}
+
+.class{
+
+    border-left:4px solid #34a853;
+
+    background:white;
+
+    padding:20px;
+
+    margin-bottom:20px;
+
+}
+
+</style>
+
+</head>
+
+<body>
+
+<h1>backend_controllers_authentication_verifyOtp</h1>
+
+<p>Controller for verifying a one-time password (OTP) during the authentication flow.
+This handler expects `email`, `otp`, and `token` fields in the request body.
+It validates the presence of these fields, checks the user existence,
+verifies the token and its expiry, compares the supplied OTP with the
+stored hashed OTP, clears the OTP on success, and returns a JSON response.
+@param {Object} req Express request object.
+@param {Object} req.body - Payload containing verification data.
+@param {string} req.body.email - The email address of the user attempting verification.
+@param {string|number} req.body.otp - The OTP entered by the user.
+@param {string} req.body.token - The OTP token previously generated and stored for the user.
+@param {Object} res Express response object.
+@param {Function} next Express next middleware function.
+@returns {Promise<void>} Sends a JSON response on successful verification or forwards an error.
+@throws {Error} Throws an error with a `statusCode` property for:
+- Missing required fields (400)
+- User not found (401)
+- Invalid token (400)
+- Expired OTP (400)
+- Invalid OTP (400)
+@example
+// POST /auth/verify-otp
+// Body: { "email": "user@example.com", "otp": "123456", "token": "abc123" }
+// Response: { "message": "OTP verified successfully.", "status": true }</p>
+
+<h2>Functions</h2>
+
+
+
+<h2>Classes</h2>
+
+
+
+
+
+<h2>Source Code</h2>
+
+<pre>/**
+ * Controller for verifying a one-time password (OTP) during the authentication flow.
+ *
+ * This handler expects `email`, `otp`, and `token` fields in the request body.
+ * It validates the presence of these fields, checks the user existence,
+ * verifies the token and its expiry, compares the supplied OTP with the
+ * stored hashed OTP, clears the OTP on success, and returns a JSON response.
+ *
+ * @param {Object} req Express request object.
+ * @param {Object} req.body - Payload containing verification data.
+ * @param {string} req.body.email - The email address of the user attempting verification.
+ * @param {string|number} req.body.otp - The OTP entered by the user.
+ * @param {string} req.body.token - The OTP token previously generated and stored for the user.
+ * @param {Object} res Express response object.
+ * @param {Function} next Express next middleware function.
+ *
+ * @returns {Promise&lt;void&gt;} Sends a JSON response on successful verification or forwards an error.
+ *
+ * @throws {Error} Throws an error with a `statusCode` property for:
+ *   - Missing required fields (400)
+ *   - User not found (401)
+ *   - Invalid token (400)
+ *   - Expired OTP (400)
+ *   - Invalid OTP (400)
+ *
+ * @example
+ * // POST /auth/verify-otp
+ * // Body: { &#34;email&#34;: &#34;user@example.com&#34;, &#34;otp&#34;: &#34;123456&#34;, &#34;token&#34;: &#34;abc123&#34; }
+ * // Response: { &#34;message&#34;: &#34;OTP verified successfully.&#34;, &#34;status&#34;: true }
+ */
+const User = require(&#39;../../models/Users&#39;);
+const bcrypt = require(&#39;bcrypt&#39;);
+
+const verifyOtp = async (req, res, next) =&gt; {
+    try {
+        const { email, otp, token } = req.body;
+
+        // Validate required fields
+        if (!email || !otp || !token) {
+            const error = new Error(&#34;Email, OTP, and token are required.&#34;);
+            error.statusCode = 400;
+            throw error;
+        }
+
+        // Retrieve user by email
+        const user = await User.findOne({ email });
+        if (!user) {
+            const error = new Error(&#34;User not found.&#34;);
+            error.statusCode = 401;
+            throw error;
+        }
+
+        // Verify token matches the stored token
+        if (user.otp.token !== token) {
+            const error = new Error(&#34;Invalid token.&#34;);
+            error.statusCode = 400;
+            throw error;
+        }
+
+        // Check OTP expiry
+        if (new Date().getTime() &gt; user.otp.expiryTime) {
+            const error = new Error(&#34;OTP has expired.&#34;);
+            error.statusCode = 400;
+            throw error;
+        }
+
+        // Compare supplied OTP with hashed OTP stored in DB
+        const otpMatch = await bcrypt.compare(otp.toString(), user.otp.otp);
+        if (!otpMatch) {
+            const error = new Error(&#34;Invalid OTP.&#34;);
+            error.statusCode = 400;
+            throw error;
+        }
+
+        // Clear OTP after successful verification
+        user.otp.otp = null;
+        await user.save();
+
+        // Respond with success message
+        res.status(200).json({
+            message: &#34;OTP verified successfully.&#34;,
+            status: true
+        });
+
+    } catch (error) {
+        console.log(error);
+        next(error);
+    }
+};
+
+module.exports = verifyOtp;</pre>
+
+
+
+</body>
+
+</html>

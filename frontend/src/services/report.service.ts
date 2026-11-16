@@ -3,10 +3,10 @@ import type { AxiosResponse } from "axios";
 import type { CreateReportResponse, Report } from "../types";
 
 export const reportService = {
-  create(url: string, paths: string[]) {
+  create(url: string, paths: string[], indexForChat = false) {
     return http.post<CreateReportResponse, AxiosResponse<CreateReportResponse>>(
       "/reports/create",
-      { url, paths }
+      { url, paths, index_for_chat: indexForChat }
     );
   },
 

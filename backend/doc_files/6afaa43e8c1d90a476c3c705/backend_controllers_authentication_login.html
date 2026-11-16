@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+
+<html>
+
+<head>
+
+<meta charset="utf-8">
+
+<title>backend_controllers_authentication_login</title>
+
+<style>
+
+body{
+    font-family:Arial;
+    max-width:1100px;
+    margin:auto;
+    padding:40px;
+    background:#fafafa;
+}
+
+pre{
+
+    background:#efefef;
+
+    padding:10px;
+
+}
+
+.function{
+
+    border-left:4px solid #4285f4;
+
+    background:white;
+
+    padding:20px;
+
+    margin-bottom:20px;
+
+}
+
+.class{
+
+    border-left:4px solid #34a853;
+
+    background:white;
+
+    padding:20px;
+
+    margin-bottom:20px;
+
+}
+
+</style>
+
+</head>
+
+<body>
+
+<h1>backend_controllers_authentication_login</h1>
+
+<p>Authentication Login Controller
+This module exports an Express middleware function that handles user login.
+It validates the request payload, checks user credentials, and issues a JWT
+access token upon successful authentication.
+@module backend/controllers/authentication/login</p>
+
+<h2>Functions</h2>
+
+
+
+<h2>Classes</h2>
+
+
+
+
+
+<h2>Source Code</h2>
+
+<pre>/**
+ * Authentication Login Controller
+ *
+ * This module exports an Express middleware function that handles user login.
+ * It validates the request payload, checks user credentials, and issues a JWT
+ * access token upon successful authentication.
+ *
+ * @module backend/controllers/authentication/login
+ */
+
+const User = require(&#39;../../models/Users&#39;);
+const bcrypt = require(&#39;bcrypt&#39;);
+const joi = require(&#39;joi&#39;);
+const jwt = require(&#39;jsonwebtoken&#39;);
+require(&#39;dotenv&#39;).config();
+
+/**
+ * Express middleware to authenticate a user.
+ *
+ * @async
+ * @function login
+ * @param {Object} req - Express request object. Expected to contain `email` and `password` in `req.body`.
+ * @param {Object} res - Express response object.
+ * @param {Function} next - Express next middleware function for error handling.
+ *
+ * @throws {Error} Throws an error with `statusCode` set to:
+ *   - 400 if request validation fails,
+ *   - 401 if the user is not found or credentials are invalid.
+ *
+ * @example
+ * // In an Express route:
+ * const login = require(&#39;./login&#39;);
+ * app.post(&#39;/login&#39;, login);
+ *
+ * // Expected request body:
+ * // {
+ * //   &#34;email&#34;: &#34;user@example.com&#34;,
+ * //   &#34;password&#34;: &#34;securePassword&#34;
+ * // }
+ *
+ * // Successful response (status 201):
+ * // {
+ * //   &#34;message&#34;: &#34;Logged In successfully&#34;,
+ * //   &#34;status&#34;: true,
+ * //   &#34;user&#34;: { ... },
+ * //   &#34;token&#34;: &#34;jwt-access-token&#34;
+ * // }
+ */
+const login = async (req, res, next) =&gt; {
+    console.log(&#39;Welcome to login page&#39;);
+
+    try {
+        const { email, password } = req.body;
+
+        // Validate request payload
+        const { error: validationError } = validateLogin(req.body);
+        if (validationError) {
+            const error = new Error(validationError.details[0].message);
+            error.statusCode = 400;
+            throw error;
+        }
+
+        // Normalize email for case‑insensitive lookup
+        const formatted_email = email.toLowerCase();
+
+        // Retrieve user by email
+        const user = await User.findOne({ email: formatted_email });
+        if (!user) {
+            const error = new Error(&#39;User not found.&#39;);
+            error.statusCode = 401; // unauthorized access
+            throw error;
+        }
+
+        // Verify password hash
+        const isMatch = await bcrypt.compare(password, user.password);
+        if (!isMatch) {
+            const error = new Error(&#39;Invalid credentials&#39;);
+            error.statusCode = 401;
+            throw error;
+        }
+
+        // Generate JWT access token (valid for 7 days)
+        const accessToken = jwt.sign(
+            {
+                email: formatted_email,
+                userID: user._id,
+            },
+            process.env.ACCESS_KEY_TOKEN,
+            { expiresIn: &#39;7d&#39; }
+        );
+
+        // Clear any existing OTP data
+        user.otp = {};
+
+        // Respond with user data and token
+        res.status(201).json({
+            message: &#39;Logged In successfully&#39;,
+            status: true,
+            user: user,
+            token: accessToken,
+        });
+    } catch (error) {
+        console.log(error);
+        next(error);
+    }
+};
+
+module.exports = login;
+
+/**
+ * Validate login request payload using Joi schema.
+ *
+ * @function validateLogin
+ * @param {Object} data - The request body to validate.
+ * @param {string} data.email - User&#39;s email address.
+ * @param {string} data.password - User&#39;s password.
+ *
+ * @returns {Object} Joi validation result containing `error` (if any) and `value`.
+ *
+ * @example
+ * const { error, value } = validateLogin({ email: &#39;test@example.com&#39;, password: &#39;secret&#39; });
+ * if (error) { /* handle validation errors *\/ }
+ */
+function validateLogin(data) {
+    const schema = joi.object({
+        email: joi
+            .string()
+            .email()
+            .required()
+            .messages({
+                &#39;string.base&#39;: &#39;Email must be a string.&#39;,
+                &#39;string.email&#39;: &#39;Email format is invalid.&#39;,
+                &#39;any.required&#39;: &#39;Email is required.&#39;,
+            }),
+        password: joi
+            .string()
+            .min(6)
+            .required()
+            .messages({
+                &#39;string.base&#39;: &#39;Password must be a string.&#39;,
+                &#39;string.min&#39;: &#39;Password must be at least 6 characters.&#39;,
+                &#39;any.required&#39;: &#39;Password is required.&#39;,
+            }),
+    });
+
+    return schema.validate(data, { abortEarly: false });
+}</pre>
+
+
+
+</body>
+
+</html>

@@ -6,8 +6,14 @@ from utils.git_handler import clone_repo, cleanup_repo
 from fastapi.middleware.cors import CORSMiddleware
 from routes.auth_routes import router as auth_router
 from routes.report_routes import router as report_router
+from routes.chat_routes import router as chat_router
 from auth.dependencies import get_current_user
 from database.report_collection import report_collection
+from database.repository_collection import repository_collection
+from database.repo_file_collection import repo_file_collection
+from database.chat_collection import chat_collection
+from database.chat_message_collection import chat_message_collection
+from rag.vector_store import close_client as close_vector_store
 import os
 
 
@@ -30,7 +36,38 @@ async def lifespan(app: FastAPI):
     except Exception as e:
         print(f"[startup] Could not reset stuck reports: {e}")
 
+    # Repository indexing also runs in-process. Queued/indexing jobs cannot
+    # survive a restart, so surface them as failed and let the user retry.
+    try:
+        result = await repository_collection.update_many(
+            {"status": {"$in": ["queued", "indexing"]}},
+            {"$set": {
+                "status": "failed",
+                "error": "Indexing was interrupted by a server restart. Re-index this repository.",
+                "progress.current_file": None,
+            }},
+        )
+
+        if result.modified_count:
+            print(f"[startup] Reset {result.modified_count} interrupted index job(s).")
+    except Exception as e:
+        print(f"[startup] Could not reset interrupted index jobs: {e}")
+
+    try:
+        await repository_collection.create_index([("user_id", 1), ("url", 1)])
+        await repo_file_collection.create_index([("repository_id", 1), ("path", 1)])
+        await chat_collection.create_index([("user_id", 1), ("repository_id", 1)])
+        await chat_collection.create_index([("user_id", 1), ("updated_at", -1)])
+        await chat_message_collection.create_index([("chat_id", 1), ("created_at", 1)])
+    except Exception as e:
+        print(f"[startup] Could not ensure chat indexes: {e}")
+
     yield
+
+    try:
+        close_vector_store()
+    except Exception as e:
+        print(f"[shutdown] Could not close Qdrant: {e}")
 
 
 app = FastAPI(lifespan=lifespan)
@@ -85,3 +122,5 @@ async def get_files(payload: FileRequest, user=Depends(get_current_user)):
 app.include_router(auth_router)
 
 app.include_router(report_router)
+
+app.include_router(chat_router)

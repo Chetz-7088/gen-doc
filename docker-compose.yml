@@ -22,6 +22,15 @@ services:
     env_file:
       - ./backend/.env
 
+    # Ollama runs on the host in local development. Qdrant is embedded inside
+    # the backend container and must stay on one uvicorn worker.
+    environment:
+      - OLLAMA_BASE_URL=${OLLAMA_BASE_URL:-http://host.docker.internal:11434}
+      - QDRANT_PATH=/app/data/qdrant
+
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+
     depends_on:
       - mongodb
 

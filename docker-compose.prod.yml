@@ -13,8 +13,23 @@ services:
     env_file:
       - ./backend/.env
 
+    # Embedded Qdrant is a single-writer store. Keep the backend at one
+    # replica (the default) and do not add a second uvicorn worker.
+    environment:
+      - OLLAMA_BASE_URL=${OLLAMA_BASE_URL:-http://host.docker.internal:11434}
+      - QDRANT_PATH=/app/data/qdrant
+
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+
     depends_on:
       - mongodb
+
+    volumes:
+      - backend_data:/app/data
+      - backend_docs:/app/doc_files
+
+    restart: unless-stopped
 
   frontend:
     build:
@@ -28,3 +43,5 @@ services:
 
 volumes:
   mongodb_data:
+  backend_data:
+  backend_docs:

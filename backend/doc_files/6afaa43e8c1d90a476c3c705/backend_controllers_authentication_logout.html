@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+
+<html>
+
+<head>
+
+<meta charset="utf-8">
+
+<title>backend_controllers_authentication_logout</title>
+
+<style>
+
+body{
+    font-family:Arial;
+    max-width:1100px;
+    margin:auto;
+    padding:40px;
+    background:#fafafa;
+}
+
+pre{
+
+    background:#efefef;
+
+    padding:10px;
+
+}
+
+.function{
+
+    border-left:4px solid #4285f4;
+
+    background:white;
+
+    padding:20px;
+
+    margin-bottom:20px;
+
+}
+
+.class{
+
+    border-left:4px solid #34a853;
+
+    background:white;
+
+    padding:20px;
+
+    margin-bottom:20px;
+
+}
+
+</style>
+
+</head>
+
+<body>
+
+<h1>backend_controllers_authentication_logout</h1>
+
+<p>Controller for handling user logout.
+This endpoint simply returns a success response indicating that the user has been logged out.
+It does not perform any session invalidation logic here; that responsibility may be handled
+by middleware or other parts of the authentication system.
+@module backend/controllers/authentication/logout</p>
+
+<h2>Functions</h2>
+
+
+
+<h2>Classes</h2>
+
+
+
+
+
+<h2>Source Code</h2>
+
+<pre>/**
+ * Controller for handling user logout.
+ *
+ * This endpoint simply returns a success response indicating that the user has been logged out.
+ * It does not perform any session invalidation logic here; that responsibility may be handled
+ * by middleware or other parts of the authentication system.
+ *
+ * @module backend/controllers/authentication/logout
+ */
+
+/**
+ * Logout handler.
+ *
+ * Sends a JSON response confirming successful logout.
+ *
+ * @async
+ * @function logout
+ * @param {Object} req - Express request object.
+ * @param {Object} res - Express response object.
+ * @param {Function} next - Express next middleware function.
+ * @returns {Promise&lt;void&gt;}
+ *
+ * @example
+ * // In an Express route
+ * const logout = require(&#39;./logout&#39;);
+ * app.post(&#39;/logout&#39;, logout);
+ *
+ * @throws Will forward any caught error to the next error handling middleware.
+ */
+const logout = async (req, res, next) =&gt; {
+  try {
+    // Respond with HTTP 200 and a JSON payload indicating success.
+    res
+      .status(200)
+      .json({ message: &#39;Logged out successfully&#39;, status: true });
+  } catch (err) {
+    // Forward error to Express error handler.
+    next(err);
+  }
+};
+
+module.exports = logout;</pre>
+
+
+
+</body>
+
+</html>

@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+
+<html>
+
+<head>
+
+<meta charset="utf-8">
+
+<title>backend_controllers_battery_model_lithium_ion</title>
+
+<style>
+
+body{
+    font-family:Arial;
+    max-width:1100px;
+    margin:auto;
+    padding:40px;
+    background:#fafafa;
+}
+
+pre{
+
+    background:#efefef;
+
+    padding:10px;
+
+}
+
+.function{
+
+    border-left:4px solid #4285f4;
+
+    background:white;
+
+    padding:20px;
+
+    margin-bottom:20px;
+
+}
+
+.class{
+
+    border-left:4px solid #34a853;
+
+    background:white;
+
+    padding:20px;
+
+    margin-bottom:20px;
+
+}
+
+</style>
+
+</head>
+
+<body>
+
+<h1>backend_controllers_battery_model_lithium_ion</h1>
+
+<p>@fileoverview
+Express router handling Lithium‑Ion battery data submissions.
+Validates incoming request payload, retrieves the associated user,
+invokes the machine‑learning model to predict Remaining Useful Life (RUL),
+stores the result in the user's battery data history (capped at 100 entries),
+and returns the prediction to the client.
+@module backend/controllers/battery_model/lithium_ion</p>
+
+<h2>Functions</h2>
+
+
+
+<h2>Classes</h2>
+
+
+
+
+
+<h2>Source Code</h2>
+
+<pre>/**
+ * @fileoverview
+ * Express router handling Lithium‑Ion battery data submissions.
+ * Validates incoming request payload, retrieves the associated user,
+ * invokes the machine‑learning model to predict Remaining Useful Life (RUL),
+ * stores the result in the user&#39;s battery data history (capped at 100 entries),
+ * and returns the prediction to the client.
+ *
+ * @module backend/controllers/battery_model/lithium_ion
+ */
+
+const express = require(&#39;express&#39;);
+const router = express.Router();
+const { predictRUL } = require(&#39;../../MLmodel/LiIonModel&#39;);
+const joi = require(&#39;joi&#39;);
+const User = require(&#39;../../models/Users&#39;);
+
+/**
+ * Handles POST requests for Lithium‑Ion battery data.
+ *
+ * @async
+ * @function liIon
+ * @param {Object} req Express request object. Expected `req.body` shape:
+ *   @param {number} req.body.dischargeTime
+ *   @param {number} req.body.decrement
+ *   @param {number} req.body.maxVoltageDischarge
+ *   @param {number} req.body.minVoltageCharge
+ *   @param {number} req.body.timeAt4_15v
+ *   @param {number} req.body.timeConstantCurrent
+ *   @param {number} req.body.chargingTime
+ *   @param {string} req.body.email
+ * @param {Object} res Express response object.
+ * @param {Function} next Express next middleware function.
+ *
+ * @returns {Promise&lt;void&gt;} Sends JSON response with prediction or error.
+ *
+ * @throws {Error} When an unexpected server error occurs.
+ *
+ * @example
+ * // POST /api/battery/lithium-ion
+ * // Body:
+ * // {
+ * //   &#34;dischargeTime&#34;: 120,
+ * //   &#34;decrement&#34;: 0.5,
+ * //   &#34;maxVoltageDischarge&#34;: 4.2,
+ * //   &#34;minVoltageCharge&#34;: 3.0,
+ * //   &#34;timeAt4_15v&#34;: 30,
+ * //   &#34;timeConstantCurrent&#34;: 45,
+ * //   &#34;chargingTime&#34;: 60,
+ * //   &#34;email&#34;: &#34;user@example.com&#34;
+ * // }
+ */
+const liIon = async (req, res, next) =&gt; {
+    console.log(&#39;hi&#39;); // Debug placeholder
+    try {
+        // Ensure a request body is present
+        if (!req.body) {
+            return res.status(400).json({ message: &#39;Request body is missing.&#39; });
+        }
+
+        const {
+            dischargeTime,
+            decrement,
+            maxVoltageDischarge,
+            minVoltageCharge,
+            timeAt4_15v,
+            timeConstantCurrent,
+            chargingTime,
+            email,
+        } = req.body;
+
+        // Validate incoming data against the Joi schema
+        const { error: validationError } = validateBatteryData(req.body);
+        if (validationError) {
+            return res.status(400).json({ message: validationError.details[0].message });
+        }
+
+        // Normalise e‑mail for lookup
+        const formatted_email = email.toLowerCase();
+        const user = await User.findOne({ email: formatted_email });
+        if (!user) {
+            return res.status(404).json({ message: &#39;User not found.&#39; });
+        }
+
+        // Ensure the user is configured for Lithium‑Ion modeling
+        if (user.batteryType !== &#39;Lithium-Ion&#39;) {
+            return res.status(400).json({
+                message:
+                    &#39;Battery Modeling is still in process, try using Lithium-Ion battery for now.&#39;,
+            });
+        }
+
+        console.log(
+            dischargeTime,
+            decrement,
+            maxVoltageDischarge,
+            minVoltageCharge,
+            timeAt4_15v,
+            timeConstantCurrent,
+            chargingTime,
+            email,
+        );
+
+        // Invoke the Python ML model to obtain a RUL prediction
+        const predictedRUL = await predictRUL(
+            dischargeTime,
+            decrement,
+            maxVoltageDischarge,
+            minVoltageCharge,
+            timeAt4_15v,
+            timeConstantCurrent,
+            chargingTime,
+        );
+
+        // Guard against invalid model responses
+        if (predictedRUL === null || isNaN(predictedRUL)) {
+            return res.status(500).json({ message: &#39;Error predicting RUL from the model API.&#39; });
+        }
+
+        // Keep only the most recent 100 battery data entries
+        if (user.batteryData.length &gt;= 100) {
+            user.batteryData.shift();
+        }
+
+        console.log(typeof predictedRUL);
+
+        // Append the new record with a timestamp
+        user.batteryData.push({
+            dischargeTime,
+            decrement,
+            maxVoltageDischarge,
+            minVoltageCharge,
+            timeAt4_15v,
+            timeConstantCurrent,
+            chargingTime,
+            rul: predictedRUL,
+            timestamp: new Date(),
+        });
+
+        // Persist changes to the database
+        await user.save();
+
+        // Respond with success and the computed RUL
+        res.status(200).json({
+            message: &#39;Battery data added successfully&#39;,
+            user: user,
+            batteryData: {
+                dischargeTime,
+                decrement,
+                maxVoltageDischarge,
+                minVoltageCharge,
+                timeAt4_15v,
+                timeConstantCurrent,
+                chargingTime,
+                rul: predictedRUL,
+            },
+        });
+    } catch (error) {
+        console.error(&#39;Server Error:&#39;, error);
+        res.status(500).json({ message: &#39;Internal server error&#39; });
+    }
+};
+
+/**
+ * Validates the structure and types of battery data submitted by the client.
+ *
+ * @function validateBatteryData
+ * @param {Object} data The payload to validate.
+ * @returns {{ error?: joi.ValidationError }} Validation result; `error` is populated on failure.
+ *
+ * @example
+ * const { error } = validateBatteryData(req.body);
+ * if (error) { /* handle validation error *\/ }
+ */
+function validateBatteryData(data) {
+    const schema = joi.object({
+        dischargeTime: joi.number().required(),
+        decrement: joi.number().required(),
+        maxVoltageDischarge: joi.number().required(),
+        minVoltageCharge: joi.number().required(),
+        timeAt4_15v: joi.number().required(),
+        timeConstantCurrent: joi.number().required(),
+        chargingTime: joi.number().required(),
+        email: joi.string().email().required(),
+    });
+
+    return schema.validate(data);
+}
+
+// Register route – expects JSON payload
+router.post(&#39;/lithium-ion&#39;, liIon);
+
+module.exports = router;</pre>
+
+
+
+</body>
+
+</html>

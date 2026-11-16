@@ -40,6 +40,18 @@ const router = createRouter({
       component: () => import("../views/ReportView.vue"),
       meta: { requiresAuth: true },
     },
+    {
+      path: "/chat",
+      name: "chat",
+      component: () => import("../views/ChatView.vue"),
+      meta: { requiresAuth: true },
+    },
+    {
+      path: "/chat/:id",
+      name: "chat-session",
+      component: () => import("../views/ChatView.vue"),
+      meta: { requiresAuth: true },
+    },
   ],
 
   scrollBehavior: () => ({ top: 0 }),

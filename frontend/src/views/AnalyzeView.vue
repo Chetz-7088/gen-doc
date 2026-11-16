@@ -16,6 +16,7 @@ const toast = useToastStore();
 const url = ref("");
 const tree = ref<RepoTree | null>(null);
 const selected = ref<string[]>([]);
+const indexForChat = ref(true);
 
 const loading = ref(false);
 const generating = ref(false);
@@ -68,9 +69,17 @@ const generate = async () => {
   generating.value = true;
 
   try {
-    const { data } = await reportService.create(url.value.trim(), selected.value);
+    const { data } = await reportService.create(
+      url.value.trim(),
+      selected.value,
+      indexForChat.value
+    );
 
-    toast.success("Report queued — we’ll let you know when it’s ready.");
+    toast.success(
+      indexForChat.value
+        ? "Report queued — code chat indexing will start after docs are ready."
+        : "Report queued — we’ll let you know when it’s ready."
+    );
 
     await router.push({ name: "report", params: { id: data.report_id } });
   } catch (err) {
@@ -218,8 +227,22 @@ const generate = async () => {
           </div>
         </div>
 
+        <label class="mt-5 flex cursor-pointer items-start gap-3 rounded-xl border border-white/10 bg-white/[0.03] px-3.5 py-3">
+          <input
+            v-model="indexForChat"
+            type="checkbox"
+            class="mt-0.5 h-4 w-4 rounded border-white/20 bg-transparent text-indigo-500 focus:ring-indigo-400/40"
+          />
+          <span class="min-w-0">
+            <span class="block text-sm font-medium text-slate-200">Build code chat index</span>
+            <span class="mt-0.5 block text-xs leading-relaxed text-slate-500">
+              After documentation completes, index this repo locally with Ollama + Qdrant so you can ask questions with file citations.
+            </span>
+          </span>
+        </label>
+
         <button
-          class="btn-primary btn-lg mt-6 w-full"
+          class="btn-primary btn-lg mt-5 w-full"
           :disabled="selected.length === 0 || generating"
           @click="generate"
         >

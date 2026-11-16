@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+
+<html>
+
+<head>
+
+<meta charset="utf-8">
+
+<title>backend_controllers_authentication_updatePass</title>
+
+<style>
+
+body{
+    font-family:Arial;
+    max-width:1100px;
+    margin:auto;
+    padding:40px;
+    background:#fafafa;
+}
+
+pre{
+
+    background:#efefef;
+
+    padding:10px;
+
+}
+
+.function{
+
+    border-left:4px solid #4285f4;
+
+    background:white;
+
+    padding:20px;
+
+    margin-bottom:20px;
+
+}
+
+.class{
+
+    border-left:4px solid #34a853;
+
+    background:white;
+
+    padding:20px;
+
+    margin-bottom:20px;
+
+}
+
+</style>
+
+</head>
+
+<body>
+
+<h1>backend_controllers_authentication_updatePass</h1>
+
+<p>Controller for handling password updates after a password reset request.
+This module exports a single asynchronous Express middleware function `updatePass`
+which validates the incoming request, verifies the reset token, hashes the new
+password, updates the user record, and returns a success response.
+@module backend/controllers/authentication/updatePass</p>
+
+<h2>Functions</h2>
+
+
+
+<h2>Classes</h2>
+
+
+
+
+
+<h2>Source Code</h2>
+
+<pre>/**
+ * Controller for handling password updates after a password reset request.
+ *
+ * This module exports a single asynchronous Express middleware function `updatePass`
+ * which validates the incoming request, verifies the reset token, hashes the new
+ * password, updates the user record, and returns a success response.
+ *
+ * @module backend/controllers/authentication/updatePass
+ */
+
+const User = require(&#39;../../models/Users&#39;);
+const bcrypt = require(&#39;bcrypt&#39;);
+const joi = require(&#34;joi&#34;);
+
+/**
+ * Express middleware to update a user&#39;s password.
+ *
+ * The request body must contain `email`, `token`, and `password`. The function
+ * validates the payload, checks that the provided token matches the one stored
+ * for the user, hashes the new password, clears the OTP data, and persists the
+ * changes.
+ *
+ * @async
+ * @param {Object} req - Express request object.
+ * @param {Object} req.body - The request payload.
+ * @param {string} req.body.email - User&#39;s email address.
+ * @param {string} req.body.token - Password reset token previously generated.
+ * @param {string} req.body.password - New password (minimum 6 characters).
+ * @param {Object} res - Express response object.
+ * @param {Function} next - Express next middleware function.
+ *
+ * @returns {Promise&lt;void&gt;} Sends a JSON response on success; otherwise forwards
+ *                          an error to the next error‑handling middleware.
+ *
+ * @throws {Error} Throws with statusCode 400 for validation errors or missing
+ *                 fields, 401 if the user does not exist, and 400 if the token
+ *                 is invalid.
+ *
+ * @example
+ * // Example request payload:
+ * // POST /api/auth/update-password
+ * // {
+ * //   &#34;email&#34;: &#34;user@example.com&#34;,
+ * //   &#34;token&#34;: &#34;123456&#34;,
+ * //   &#34;password&#34;: &#34;newSecret123&#34;
+ * // }
+ *
+ * // In an Express route:
+ * // const updatePass = require(&#39;./updatePass&#39;);
+ * // router.post(&#39;/update-password&#39;, updatePass);
+ */
+const updatePass = async (req, res, next) =&gt; {
+    try {
+        const { email, token, password } = req.body;
+        // Hash the new password before storing it.
+        const en_password = await bcrypt.hash(password, 10);
+
+        // Validate request payload using Joi schema.
+        const { error: validationError } = validateData(req.body);
+        if (validationError) {
+            const error = new Error(validationError.details[0].message);
+            error.statusCode = 400;
+            throw error;
+        }
+
+        // Ensure required fields are present.
+        if (!email || !token) {
+            const error = new Error(&#34;Email and token are required.&#34;);
+            error.statusCode = 400;
+            throw error;
+        }
+
+        // Retrieve the user by email.
+        const user = await User.findOne({ email });
+        if (!user) {
+            const error = new Error(&#34;User not found.&#34;);
+            error.statusCode = 401;
+            throw error;
+        }
+
+        // Verify that the provided token matches the stored OTP token.
+        if (user.otp.token !== token) {
+            const error = new Error(&#34;Invalid token.&#34;);
+            error.statusCode = 400;
+            throw error;
+        }
+
+        // Update password and clear OTP data.
+        user.password = en_password;
+        user.otp = {};
+        await user.save();
+
+        // Respond with success.
+        res.status(200).json({
+            message: &#34;Password Updated Successfully.&#34;,
+            status: true
+        });
+
+    } catch (error) {
+        console.log(error);
+        next(error);
+    }
+};
+
+module.exports = updatePass;
+
+/**
+ * Validates the request data for password update using Joi.
+ *
+ * @param {Object} data - The data object to validate.
+ * @param {string} data.email - User&#39;s email address.
+ * @param {string} data.token - Password reset token.
+ * @param {string} data.password - New password.
+ *
+ * @returns {{ error?: import(&#39;joi&#39;).ValidationError, value: any }}
+ *          The result of Joi validation. `error` is present when validation fails.
+ *
+ * @example
+ * const { error, value } = validateData({
+ *   email: &#34;user@example.com&#34;,
+ *   token: &#34;123456&#34;,
+ *   password: &#34;newSecret123&#34;
+ * });
+ * if (error) { /* handle validation error *\/ }
+ */
+function validateData(data) {
+    const schema = joi.object({
+        email: joi.string().email().required().messages({
+            &#34;string.base&#34;: &#34;Email must be a string.&#34;,
+            &#34;string.email&#34;: &#34;Email format is invalid.&#34;,
+            &#34;any.required&#34;: &#34;Email is required.&#34;,
+        }),
+        token: joi.string().required().messages({
+            &#34;any.required&#34;: &#34;Token is required.&#34;,
+        }),
+        password: joi.string().min(6).required().messages({
+            &#34;string.base&#34;: &#34;Password must be a string.&#34;,
+            &#34;string.min&#34;: &#34;Password must be at least 6 characters.&#34;,
+            &#34;any.required&#34;: &#34;Password is required.&#34;,
+        }),
+    });
+
+    // Abort early is disabled to collect all validation errors.
+    return schema.validate(data, {
+        abortEarly: false
+    });
+}</pre>
+
+
+
+</body>
+
+</html>

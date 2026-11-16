@@ -11,7 +11,45 @@ from bson import ObjectId
 from datetime import datetime
 
 
-async def process_report(report_id: str, repo_url: str, paths: list):
+# Keep strong references to fire-and-forget index jobs so asyncio does not
+# garbage-collect them while they run.
+_index_tasks = set()
+
+
+async def _start_chat_indexing(report_id: str, repo_url: str, user_id: str):
+    """Best-effort code-chat indexing after documentation completes.
+
+    A failure here must never turn a successful report into a failed one, so
+    every error is logged and swallowed.
+    """
+    try:
+        from services.chat_service import ensure_repository
+        from rag.indexer import index_repository
+
+        repo, should_index = await ensure_repository(user_id, repo_url)
+
+        await report_collection.update_one(
+            {"_id": ObjectId(report_id)},
+            {"$set": {"chat_repository_id": str(repo["_id"])}},
+        )
+
+        if should_index:
+            task = asyncio.create_task(
+                index_repository(str(repo["_id"]), repo["url"], user_id)
+            )
+            _index_tasks.add(task)
+            task.add_done_callback(_index_tasks.discard)
+    except Exception:
+        traceback.print_exc()
+
+
+async def process_report(
+    report_id: str,
+    repo_url: str,
+    paths: list,
+    user_id: str,
+    index_for_chat: bool = False,
+):
     repo_path = None
 
     try:
@@ -76,6 +114,9 @@ async def process_report(report_id: str, repo_url: str, paths: list):
                 "completed_at": datetime.utcnow(),
             }},
         )
+
+        if index_for_chat:
+            await _start_chat_indexing(report_id, repo_url, user_id)
 
     except Exception:
         traceback.print_exc()

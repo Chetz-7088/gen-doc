@@ -12,6 +12,7 @@ const isAuthenticated = computed(() => auth.isAuthenticated);
 const links = [
   { name: "analyze", label: "Analyze" },
   { name: "reports", label: "My Reports" },
+  { name: "chat", label: "Code Chat" },
 ];
 
 const handleLogout = () => {

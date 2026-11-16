@@ -46,6 +46,8 @@ async def create_report(
 
         "ai_log": [],
 
+        "chat_repository_id": None,
+
         "created_at": datetime.utcnow(),
 
         "completed_at": None
@@ -63,7 +65,9 @@ async def create_report(
         process_report,
         report_id,
         payload.url,
-        payload.paths
+        payload.paths,
+        user["id"],
+        payload.index_for_chat,
     )
 
     return {
