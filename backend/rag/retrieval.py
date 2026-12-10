@@ -5,7 +5,7 @@ from config.settings import (
     CHAT_MAX_CONTEXT_CHARS,
     CHAT_TOP_K,
 )
-from rag.embeddings import OllamaEmbedder
+from rag.embeddings import get_embedder
 from rag.vector_store import search
 
 
@@ -81,7 +81,7 @@ def build_context(hits, max_chars: int = CHAT_MAX_CONTEXT_CHARS):
 
 def retrieve(repository_id: str, query: str):
     """Embed a question and return (context, citations)."""
-    embedder = OllamaEmbedder()
+    embedder = get_embedder()
 
     try:
         vector = embedder.embed_query(query)
@@ -97,7 +97,7 @@ def retrieve(repository_id: str, query: str):
 
 def search_files(repository_id: str, query: str, limit: int = 8):
     """Return file-level search results for the manual search endpoint."""
-    embedder = OllamaEmbedder()
+    embedder = get_embedder()
 
     try:
         vector = embedder.embed_query(query)

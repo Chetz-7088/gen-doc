@@ -15,7 +15,7 @@ from ai.services.chat_completion import (
     generate_chat_completion,
     stream_chat_completion,
 )
-from config.settings import CHAT_HISTORY_MESSAGES, OLLAMA_EMBED_MODEL
+from config.settings import CHAT_HISTORY_MESSAGES, EMBED_MODEL
 from database.chat_collection import chat_collection
 from database.chat_message_collection import chat_message_collection
 from database.repo_file_collection import repo_file_collection
@@ -77,7 +77,7 @@ def serialize_repository(document) -> dict:
         "file_count": document.get("file_count") or 0,
         "chunk_count": document.get("chunk_count") or 0,
         "progress": document.get("progress") or _progress_defaults(),
-        "embedding_model": document.get("embedding_model") or OLLAMA_EMBED_MODEL,
+        "embedding_model": document.get("embedding_model") or EMBED_MODEL,
         "error": document.get("error"),
         "created_at": _iso(document.get("created_at")),
         "indexed_at": _iso(document.get("indexed_at")),
@@ -163,7 +163,7 @@ async def ensure_repository(user_id: str, url: str):
                     "file_count": 0,
                     "chunk_count": 0,
                     "indexed_at": None,
-                    "embedding_model": OLLAMA_EMBED_MODEL,
+                    "embedding_model": EMBED_MODEL,
                     "progress": _progress_defaults(),
                     "updated_at": now,
                 }
@@ -183,7 +183,7 @@ async def ensure_repository(user_id: str, url: str):
         "file_count": 0,
         "chunk_count": 0,
         "progress": _progress_defaults(),
-        "embedding_model": OLLAMA_EMBED_MODEL,
+        "embedding_model": EMBED_MODEL,
         "error": None,
         "created_at": now,
         "updated_at": now,
@@ -215,7 +215,7 @@ async def prepare_reindex(repository_id: str, user_id: str):
                 "file_count": 0,
                 "chunk_count": 0,
                 "indexed_at": None,
-                "embedding_model": OLLAMA_EMBED_MODEL,
+                "embedding_model": EMBED_MODEL,
                 "progress": _progress_defaults(),
                 "updated_at": now,
             }

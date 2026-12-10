@@ -12,14 +12,12 @@ from config.settings import (
     INDEX_CHUNK_OVERLAP,
     INDEX_EMBED_BATCH_SIZE,
     INDEX_MAX_CHUNKS,
-    OLLAMA_EMBED_MAX_CHARS,
-    OLLAMA_EMBED_MODEL,
 )
 from database.mongodb import sync_db
 from database.repo_file_collection import repo_file_collection
 from database.repository_collection import repository_collection
 from rag.chunking import build_chunks
-from rag.embeddings import OllamaEmbedder
+from rag.embeddings import get_current_embedding_model, get_current_max_chars, get_embedder
 from rag.vector_store import delete_repository, upsert_chunks
 from services.repo_service import scan_repository
 from utils.git_handler import clone_repo, cleanup_repo, get_commit_hash
@@ -59,7 +57,7 @@ def _read_files(repo_path: str, files):
 
 
 def _embed_and_upsert(repository_id: str, commit_hash: str, chunks):
-    embedder = OllamaEmbedder()
+    embedder = get_embedder()
 
     try:
         embedder.check_available()
@@ -125,7 +123,7 @@ async def index_repository(repository_id: str, url: str, user_id: str):
     """Clone, chunk, embed and persist one repository.
 
     This coroutine is safe to schedule as a FastAPI background task. Blocking
-    work (git, file IO, HTTP to Ollama, Qdrant) runs in worker threads.
+    work (git, file IO, embedding API calls, Qdrant) runs in worker threads.
     """
     async with _index_lock:
         repository = await _get_repository(repository_id)
@@ -136,12 +134,15 @@ async def index_repository(repository_id: str, url: str, user_id: str):
         repo_path = None
 
         try:
+            embedding_model = get_current_embedding_model()
+
             await repository_collection.update_one(
                 {"_id": repository["_id"]},
                 {
                     "$set": {
                         "status": "indexing",
                         "error": None,
+                        "embedding_model": embedding_model,
                         "progress": {
                             "files_total": 0,
                             "chunks_total": 0,
@@ -179,7 +180,7 @@ async def index_repository(repository_id: str, url: str, user_id: str):
             chunks = await asyncio.to_thread(
                 build_chunks,
                 files,
-                max_chars=OLLAMA_EMBED_MAX_CHARS,
+                max_chars=get_current_max_chars(),
                 chunk_lines=INDEX_CHUNK_LINES,
                 overlap=INDEX_CHUNK_OVERLAP,
                 max_chunks=INDEX_MAX_CHUNKS,
@@ -220,7 +221,7 @@ async def index_repository(repository_id: str, url: str, user_id: str):
                     "$set": {
                         "status": "ready",
                         "error": None,
-                        "embedding_model": OLLAMA_EMBED_MODEL,
+                        "embedding_model": embedding_model,
                         "file_count": len(files),
                         "chunk_count": len(chunks),
                         "indexed_at": datetime.utcnow(),
